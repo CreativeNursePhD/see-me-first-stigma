@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>See Me First – Respiratory Therapist</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F9F5EE;
+    --warm-white: #FDFAF5;
+    --sage: #7A9E87;
+    --sage-dark: #5A7D68;
+    --sage-light: #C4D9CB;
+    --terracotta: #C4714A;
+    --terracotta-light: #EDD5C4;
+    --navy: #2C3E50;
+    --navy-light: #3D5166;
+    --charcoal: #3A3A3A;
+    --mid-gray: #7A7A7A;
+    --light-gray: #E8E3DB;
+    --gold: #C9A84C;
+    --gold-light: #F0E4C0;
+    --shadow: rgba(44,62,80,0.12);
+    --shadow-deep: rgba(44,62,80,0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background-color: var(--cream); color: var(--charcoal); min-height: 100vh; line-height: 1.65; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; opacity: 0.4; }
+  #app { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; }
+  .game-header { text-align: center; margin-bottom: 48px; animation: fadeDown 0.8s ease both; }
+  .game-header .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage-dark); margin-bottom: 12px; }
+  .game-header h1 { font-family: 'Lora', serif; font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 600; color: var(--navy); line-height: 1.2; margin-bottom: 8px; }
+  .game-header .subtitle { font-size: 15px; color: var(--mid-gray); font-style: italic; font-family: 'Lora', serif; }
+  .divider { width: 60px; height: 2px; background: linear-gradient(90deg, var(--sage), var(--terracotta)); margin: 20px auto; border-radius: 2px; }
+  .progress-wrap { margin-bottom: 32px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--mid-gray); margin-bottom: 6px; font-weight: 500; }
+  .progress-track { height: 4px; background: var(--light-gray); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--sage), var(--gold)); border-radius: 4px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .card { background: var(--warm-white); border-radius: 16px; padding: 40px 44px; box-shadow: 0 4px 24px var(--shadow), 0 1px 4px var(--shadow); border: 1px solid rgba(255,255,255,0.8); animation: fadeUp 0.5s ease both; position: relative; overflow: hidden; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--sage), var(--gold), var(--terracotta)); }
+  .role-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--sage-light); color: var(--sage-dark); border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.05em; margin-bottom: 20px; }
+  .role-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage-dark); }
+  .scene-context { background: var(--gold-light); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: 14px 18px; font-size: 13px; color: var(--charcoal); margin-bottom: 24px; font-style: italic; line-height: 1.6; }
+  .narrative { font-family: 'Lora', serif; font-size: 17px; color: var(--navy); line-height: 1.8; margin-bottom: 32px; }
+  .narrative strong { color: var(--terracotta); font-weight: 600; }
+  .choices { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+  .choice-btn { background: var(--warm-white); border: 2px solid var(--light-gray); border-radius: 10px; padding: 16px 20px; text-align: left; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--charcoal); transition: all 0.2s ease; line-height: 1.5; position: relative; padding-left: 48px; }
+  .choice-btn::before { content: attr(data-letter); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; background: var(--light-gray); color: var(--mid-gray); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; }
+  .choice-btn:hover { border-color: var(--sage); background: #F3F8F5; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(122,158,135,0.15); }
+  .choice-btn:hover::before { background: var(--sage); color: white; }
+  .popup-overlay { position: fixed; inset: 0; background: rgba(44,62,80,0.55); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn 0.3s ease; backdrop-filter: blur(3px); }
+  .popup-overlay.hidden { display: none; }
+  .popup-card { background: var(--warm-white); border-radius: 20px; max-width: 540px; width: 100%; padding: 36px; box-shadow: 0 20px 60px var(--shadow-deep); animation: popUp 0.35s cubic-bezier(0.34,1.56,0.64,1) both; position: relative; max-height: 90vh; overflow-y: auto; }
+  .popup-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 20px 20px 0 0; }
+  .popup-card.positive::before { background: linear-gradient(90deg, var(--sage), #A8D5B5); }
+  .popup-card.neutral::before { background: linear-gradient(90deg, var(--gold), #E8C96A); }
+  .popup-card.negative::before { background: linear-gradient(90deg, var(--terracotta), #D4896A); }
+  .popup-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .popup-label { font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px; }
+  .popup-card.positive .popup-label { color: var(--sage-dark); }
+  .popup-card.neutral .popup-label { color: var(--gold); }
+  .popup-card.negative .popup-label { color: var(--terracotta); }
+  .popup-title { font-family: 'Lora', serif; font-size: 20px; color: var(--navy); margin-bottom: 14px; line-height: 1.35; }
+  .popup-who { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+  .popup-card.positive .popup-who { color: var(--sage-dark); }
+  .popup-card.neutral .popup-who { color: #9A7B1A; }
+  .popup-card.negative .popup-who { color: var(--terracotta); }
+  .popup-who-icon { font-size: 15px; }
+  .popup-voice { font-family: 'Lora', serif; font-size: 15px; font-style: italic; color: var(--navy-light); line-height: 1.7; margin-bottom: 20px; padding: 16px 18px; background: var(--cream); border-radius: 10px; border-left: 3px solid; }
+  .popup-card.positive .popup-voice { border-color: var(--sage); }
+  .popup-card.neutral .popup-voice { border-color: var(--gold); }
+  .popup-card.negative .popup-voice { border-color: var(--terracotta); }
+  .popup-why { background: #EAF0F6; border-left: 3px solid var(--navy-light); border-radius: 0 8px 8px 0; padding: 12px 16px; margin-bottom: 22px; }
+  .popup-why-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--navy); margin-bottom: 6px; }
+  .popup-why-text { font-size: 13px; color: var(--navy-light); line-height: 1.6; }
+  .popup-tone-shift { font-size: 13px; font-style: italic; color: var(--sage-dark); background: var(--sage-light); border-radius: 8px; padding: 10px 14px; margin-bottom: 18px; }
+  .popup-continue { width: 100%; background: var(--navy); color: white; border: none; border-radius: 10px; padding: 14px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+  .popup-continue:hover { background: var(--navy-light); transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow); }
+  .choice-history { margin-top: 20px; border-top: 1px solid var(--light-gray); padding-top: 16px; }
+  .history-label { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid-gray); margin-bottom: 10px; }
+  .history-item { font-size: 13px; color: var(--mid-gray); padding: 6px 0; border-bottom: 1px dotted var(--light-gray); line-height: 1.5; display: flex; gap: 10px; align-items: flex-start; }
+  .history-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .history-dot.positive { background: var(--sage); }
+  .history-dot.neutral { background: var(--gold); }
+  .history-dot.negative { background: var(--terracotta); }
+  .reflection-section { margin-top: 32px; padding-top: 28px; border-top: 2px solid var(--light-gray); }
+  .reflection-title { font-family: 'Lora', serif; font-size: 20px; color: var(--navy); margin-bottom: 8px; }
+  .reflection-intro { font-size: 14px; color: var(--mid-gray); margin-bottom: 24px; line-height: 1.6; }
+  .reflection-q { margin-bottom: 22px; }
+  .reflection-q label { display: block; font-size: 14px; font-weight: 500; color: var(--navy); margin-bottom: 8px; line-height: 1.5; }
+  .reflection-q textarea { width: 100%; border: 2px solid var(--light-gray); border-radius: 10px; padding: 12px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--charcoal); resize: vertical; min-height: 90px; background: var(--cream); transition: border-color 0.2s ease; line-height: 1.6; }
+  .reflection-q textarea:focus { outline: none; border-color: var(--sage); background: var(--warm-white); }
+  .btn-primary { background: var(--sage-dark); color: white; border: none; border-radius: 10px; padding: 14px 28px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+  .btn-primary:hover { background: var(--sage); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(122,158,135,0.3); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+  .btn-secondary { background: transparent; color: var(--navy); border: 2px solid var(--navy); border-radius: 10px; padding: 12px 24px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+  .btn-secondary:hover { background: var(--navy); color: white; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .summary-header { text-align: center; margin-bottom: 32px; }
+  .summary-header h2 { font-family: 'Lora', serif; font-size: 26px; color: var(--navy); margin-bottom: 8px; }
+  .summary-header p { font-size: 14px; color: var(--mid-gray); font-style: italic; }
+  .summary-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-box { background: var(--cream); border-radius: 12px; padding: 20px 16px; text-align: center; border: 1px solid var(--light-gray); }
+  .stat-box .stat-num { font-family: 'Lora', serif; font-size: 32px; font-weight: 600; line-height: 1; margin-bottom: 6px; }
+  .stat-box.positive .stat-num { color: var(--sage-dark); }
+  .stat-box.neutral .stat-num { color: var(--gold); }
+  .stat-box.negative .stat-num { color: var(--terracotta); }
+  .stat-box .stat-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid-gray); }
+  .summary-narrative { background: linear-gradient(135deg, var(--sage-light) 0%, var(--gold-light) 100%); border-radius: 14px; padding: 24px 28px; margin-bottom: 28px; font-family: 'Lora', serif; font-size: 16px; color: var(--navy); line-height: 1.75; }
+  .summary-choices-title { font-family: 'Lora', serif; font-size: 18px; color: var(--navy); margin-bottom: 16px; }
+  .summary-choice-item { padding: 14px 16px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid; background: var(--warm-white); font-size: 14px; line-height: 1.6; }
+  .summary-choice-item.positive { border-color: var(--sage); }
+  .summary-choice-item.neutral { border-color: var(--gold); }
+  .summary-choice-item.negative { border-color: var(--terracotta); }
+  .summary-choice-item .choice-q { font-weight: 500; color: var(--navy); margin-bottom: 4px; font-size: 13px; }
+  .summary-choice-item .choice-a { color: var(--charcoal); font-style: italic; }
+  .summary-reflections { margin-top: 28px; }
+  .summary-reflections h3 { font-family: 'Lora', serif; font-size: 18px; color: var(--navy); margin-bottom: 16px; }
+  .reflection-answer { background: var(--cream); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; border: 1px solid var(--light-gray); }
+  .reflection-answer .r-q { font-size: 12px; font-weight: 500; color: var(--sage-dark); letter-spacing: 0.05em; margin-bottom: 6px; text-transform: uppercase; }
+  .reflection-answer .r-a { font-size: 14px; color: var(--charcoal); line-height: 1.65; font-style: italic; }
+  .print-note { background: var(--terracotta-light); border-radius: 10px; padding: 14px 18px; font-size: 13px; color: var(--charcoal); margin: 24px 0; line-height: 1.6; border-left: 3px solid var(--terracotta); }
+  .intro-text { font-family: 'Lora', serif; font-size: 17px; color: var(--navy); line-height: 1.85; margin-bottom: 20px; }
+  .intro-note { font-size: 13px; color: var(--mid-gray); font-style: italic; line-height: 1.6; padding: 14px 18px; background: var(--cream); border-radius: 8px; border: 1px solid var(--light-gray); margin-bottom: 28px; }
+  .warn-banner { background: #FFF3CD; border: 1px solid #F0C040; border-radius: 8px; padding: 12px 18px; font-size: 13px; color: #7A5C00; margin-bottom: 24px; font-weight: 500; }
+  .name-field { width: 100%; border: 2px solid var(--light-gray); border-radius: 10px; padding: 12px 16px; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--charcoal); background: var(--cream); transition: border-color 0.2s ease; margin-bottom: 8px; }
+  .name-field:focus { outline: none; border-color: var(--sage); background: var(--warm-white); }
+  .name-label { font-size: 14px; font-weight: 500; color: var(--navy); margin-bottom: 8px; display: block; }
+  .ref-required-msg { font-size: 13px; color: var(--terracotta); margin-bottom: 16px; font-weight: 500; display: none; }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popUp { from { opacity: 0; transform: scale(0.88) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  @media print { body { background: white; } body::before { display: none; } .no-print { display: none !important; } .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; } }
+  @media (max-width: 600px) { .card { padding: 24px 20px; } .summary-stats { gap: 10px; } .stat-box { padding: 14px 8px; } .stat-box .stat-num { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="game-header">
+    <div class="eyebrow">Respiratory Therapist · An Interactive Learning Experience</div>
+    <h1>See Me First</h1>
+    <div class="divider"></div>
+    <div class="subtitle">A journey through stigma, substance use, and compassionate care</div>
+  </header>
+  <div id="progress-wrap" class="progress-wrap" style="display:none;">
+    <div class="progress-label">
+      <span id="progress-text">Step 1 of 15</span>
+      <span id="progress-role">Respiratory Therapist</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div id="main-content"></div>
+  <div class="popup-overlay hidden" id="popup-overlay">
+    <div class="popup-card" id="popup-card">
+      <span class="popup-icon" id="popup-icon"></span>
+      <div class="popup-label" id="popup-label"></div>
+      <div class="popup-title" id="popup-title"></div>
+      <div class="popup-who"><span class="popup-who-icon">&#x1F4AD;</span><span id="popup-who-name"></span></div>
+      <div class="popup-voice" id="popup-voice"></div>
+      <div class="popup-tone-shift" id="popup-tone-shift" style="display:none;"></div>
+      <div class="popup-why"><div class="popup-why-label">Why this matters</div><div class="popup-why-text" id="popup-note"></div></div>
+      <button class="popup-continue" onclick="closePopup()">Continue the story &#x2192;</button>
+    </div>
+  </div>
+</div>
+<script>
+const state = {
+  screen: 'intro',
+  studentName: '',
+  step: 0,
+  totalSteps: 15,
+  choices: [],
+  scores: { positive: 0, neutral: 0, negative: 0 },
+  pendingNext: null,
+  reflections: { q1:'', q2:'', q3:'', q4:'', q5:'' }
+};
+
+const reflectionQuestions = [
+  "Reflect on a moment in this scenario where your instincts surprised you. What did that reveal about your own assumptions or biases?",
+  "Identify one choice you made that you would change if you played again. What would you do differently, and why?",
+  "How did Marcus's perspective (shown in the pop-ups) shift your understanding of how stigma feels from the inside?",
+  "Name one concrete strategy you would use in your own professional role to reduce stigma for people affected by substance use disorder.",
+  "How does person-centered care look different in practice from what might feel like the easier or more routine response?"
+];
+
+const steps = [
+  // 1 — FIRST CONTACT: EMS handoff, RT called to assess
+  {
+    context: "2:14 AM. You are paged to Bay 4. EMS has brought in Marcus, 34, following a suspected opioid overdose. Narcan was administered in the field. Your job is to assess his respiratory status.",
+    narrative: "You arrive at the bay as the EMS crew finishes handoff. One of them says to no one in particular: <strong>\"Sats were in the 70s when we got there. Probably won't be the last time.\"</strong> Marcus is on a non-rebreather mask. His O2 sat is now 94%. He's conscious, eyes half-open, watching the ceiling. The mask fogs slightly with each breath.",
+    question: "Before you begin your respiratory assessment, how do you enter the space?",
+    choices: [
+      { text: "Introduce yourself directly to Marcus first. \"Hi Marcus, I'm the respiratory therapist. I'm going to check on your breathing — you're doing better than when you came in.\"", tone: "positive" },
+      { text: "Introduce yourself briefly, then move into your assessment without delay. The clinical picture needs to be established quickly.", tone: "neutral" },
+      { text: "Check the monitor readings and EMS notes first before engaging Marcus directly. You need the data before the conversation.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "The mask still fogs, but something settles.", voice: "\"The RT talked to me first. Before the equipment. Said I was doing better. I didn't know that. I held onto that.\"", note: "A brief, direct introduction before clinical assessment communicates that the person precedes the procedure. For patients with SUD, who often feel reduced to their diagnosis, this sequence matters more than it seems." },
+      { tone: "neutral", icon: "🌥️", title: "Efficient, barely noticed.", voice: "\"The RT said something. I couldn't really focus. But they were there. Doing their job. I breathed.\"", note: "A brief introduction is professional and appropriate. The window to establish even minimal connection is narrow in an acute assessment — but it exists, and how it's used shapes the rest of the encounter." },
+      { tone: "negative", icon: "🔴", title: "Just another set of hands.", voice: "\"Someone was looking at the monitor. I don't know who. I watched the ceiling. I was just breathing data at that point.\"", note: "Leading with equipment rather than the person establishes a relational hierarchy that the patient notices immediately. In a vulnerable moment, being looked at — rather than seen — compounds the isolation that often precedes substance use." }
+    ]
+  },
+  // 2 — EMS LANGUAGE
+  {
+    context: "The EMS crew is completing their paperwork nearby. You are adjusting Marcus's oxygen delivery.",
+    narrative: "One of the EMS paramedics leans against the wall and says to his partner, loudly enough for you and Marcus to hear: <strong>\"Third one this week from that corner. I swear, some people just don't want to live.\"</strong> His partner nods. Marcus's eyes move slightly toward the sound.",
+    question: "What do you do?",
+    choices: [
+      { text: "Step toward the EMS crew, lower your voice: \"Hey — he can hear you. Let's be careful.\" Then turn back to Marcus and make brief eye contact, holding the space.", tone: "positive" },
+      { text: "Say nothing to the crew, but focus your attention fully on Marcus, making eye contact to re-anchor the moment.", tone: "neutral" },
+      { text: "Continue your assessment. EMS culture is hard to shift in the moment and your job is the respiratory picture, not the conversation.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "He heard both things.", voice: "\"I heard what the paramedic said. And then I heard the RT say 'he can hear you.' Someone said something. In the middle of all that, someone said something.\"", note: "Addressing stigmatizing language at the point of care — even briefly, even softly — is an act of advocacy. The RT's scope of practice does not limit their ethical responsibility to the patient in front of them." },
+      { tone: "neutral", icon: "🌥️", title: "Anchored, not defended.", voice: "\"The paramedic said something ugly. The RT looked at me. Didn't say anything to them. But looked at me. That was something.\"", note: "Redirecting attention to the patient rather than engaging the comment is a partial response. It communicates personal care without challenging the culture. Both matter — the question is what gets left intact." },
+      { tone: "negative", icon: "🔴", title: "The comment stands.", voice: "\"'Don't want to live.' He said that. Nobody said anything. So maybe that's what everyone thinks.\"", note: "Silence in the face of stigmatizing language — even when it comes from another discipline — normalizes that language as the clinical standard. Marcus's interpretation of the silence is not neutral." }
+    ]
+  },
+  // 3 — FIRST ASSESSMENT
+  {
+    context: "You are conducting your respiratory assessment. Marcus is responding to your questions.",
+    narrative: "You ask Marcus to take a deep breath. He tries, winces slightly — ribs are tender, possibly from the fall when he went down. He says quietly: <strong>\"Am I going to be okay?\"</strong> It is a simple question. It is not a simple question.",
+    question: "How do you respond?",
+    choices: [
+      { text: "\"Your oxygen is coming up and your breathing is steadying. Yes — right now, you're going to be okay.\" You hold his gaze as you say it.", tone: "positive" },
+      { text: "\"Your sats are improving. We're watching you closely.\" You continue the assessment.", tone: "neutral" },
+      { text: "\"That's really a question for your physician. I'm focused on your breathing right now.\"", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "He breathes a little deeper.", voice: "\"The RT said yes. Not 'probably' or 'we'll see.' Said yes, right now you're going to be okay. I needed someone to say that.\"", note: "A direct, honest, humane answer to a frightened patient's question is within every clinician's scope — regardless of role. The RT's clinical data supports the answer. Withholding it is not caution; it is distance." },
+      { tone: "neutral", icon: "🌥️", title: "Clinical truth, partial comfort.", voice: "\"The RT told me the numbers were improving. That's good. I guess. I wanted someone to tell me I was going to be okay as a person, not as a sat reading.\"", note: "Accurate clinical information is reassuring for some patients. For others — and for Marcus in this moment — the question beneath the question is about more than oxygen. Hearing only the data leaves that question unanswered." },
+      { tone: "negative", icon: "🔴", title: "Redirected at the worst moment.", voice: "\"'Ask the doctor.' I asked a person a person question and got redirected. I stopped asking things after that.\"", note: "Deferring genuine human questions to other providers communicates that the patient's emotional experience is outside the RT's domain. Every clinician, regardless of specialty, has the capacity to offer a humane response to fear." }
+    ]
+  },
+  // 4 — PHYSICIAN INTERACTION
+  {
+    context: "Dr. Reyes reviews Marcus's chart briefly and pulls you aside in the hallway.",
+    narrative: "Dr. Reyes says: <strong>\"RT, what are we looking at? I want to get him stable and out. These overdose cases — if we don't move them along, they just come back tomorrow anyway. Not a lot of point in extending the stay.\"</strong> You have clinical concerns about Marcus's respiratory effort that warrant monitoring.",
+    question: "How do you respond to the physician?",
+    choices: [
+      { text: "\"I hear you on efficiency. Clinically, I want to flag some concerns about his respiratory effort — I'd like at least another hour of monitoring before we talk discharge. And for what it's worth, moving him along quickly hasn't changed the outcome yet.\"", tone: "positive" },
+      { text: "\"Understood. I do have some respiratory concerns I want to document. I'll keep a close eye and flag you if anything changes.\"", tone: "neutral" },
+      { text: "\"Okay. I'll wrap up my assessment and let you know when he's stable enough to move.\"", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "Advocacy in a white coat.", voice: "\"I didn't know about that conversation. But the RT kept coming back. I noticed that. Someone kept checking.\"", note: "Clinical advocacy within the interprofessional team is a core competency for all health professionals. Naming both the clinical concern and the broader pattern — without lecturing — is assertive, professional, and patient-centered." },
+      { tone: "neutral", icon: "🌥️", title: "Documented, monitored.", voice: "\"The RT came back a couple more times. Checked the monitor. Adjusted something. I don't know if anyone fought for me to stay, but someone kept watching.\"", note: "Flagging clinical concerns and monitoring carefully is responsible practice. The limitation is accepting the physician's framing of Marcus's value without comment — which shapes the implicit standard of care for this patient." },
+      { tone: "negative", icon: "🔴", title: "The physician's frame wins.", voice: "\"They moved fast. I could feel it. Everyone was wrapping up. I wasn't sure if that was good or bad.\"", note: "Deferring to a physician's efficiency framing — especially when it's laced with stigmatizing assumptions — allows that framing to determine the standard of care. RT clinical judgment has standing in this conversation." }
+    ]
+  },
+  // 5 — SECOND RESPIRATORY CHECK
+  {
+    context: "Forty minutes into Marcus's stay. You return for a follow-up respiratory check.",
+    narrative: "Marcus's sats have improved to 97%. You're considering stepping down his oxygen from the non-rebreather to a nasal cannula. As you adjust the equipment, Marcus looks at you and says: <strong>\"You came back.\"</strong> There's something in his voice — mild surprise, maybe.",
+    question: "How do you respond to 'you came back'?",
+    choices: [
+      { text: "\"Of course I did. That's my job — but also, I wanted to see how you were doing.\" You say it simply, without making too much of it.", tone: "positive" },
+      { text: "\"Yep, just checking your levels again. Things are looking better.\" You keep the focus clinical.", tone: "neutral" },
+      { text: "Smile briefly and continue adjusting the equipment without responding verbally. The work speaks for itself.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "It was enough.", voice: "\"'I wanted to see how you were doing.' Not just the numbers. Me. I thought about that for a while.\"", note: "A brief, genuine acknowledgment that the return was personal as well as clinical costs nothing and communicates something profound: that the person, not just the patient, is being followed. This is the texture of person-centered care." },
+      { tone: "neutral", icon: "🌥️", title: "The numbers improve. That's real.", voice: "\"The RT checked the levels. Said things were better. Things were better. That's true. I just wondered why it felt a little empty.\"", note: "Returning to clinical content is appropriate and necessary. But Marcus's comment wasn't about the levels — it was a small test of whether anyone actually sees him. A purely clinical response passes the clinical test but not the human one." },
+      { tone: "negative", icon: "🔴", title: "The work speaks. He isn't sure what it says.", voice: "\"The RT smiled. Kept working. I don't know if I was a patient or a task. Probably both. I watched the ceiling again.\"", note: "Nonverbal acknowledgment is better than nothing. But when a patient offers an opening — however small — staying in the procedural frame communicates that the relational space isn't available. Marcus closes back down." }
+    ]
+  },
+  // 6 — COLLEAGUE COMMENT
+  {
+    context: "You step out of Bay 4 to chart. Two colleagues are at the station nearby.",
+    narrative: "A fellow RT says to a nurse, gesturing toward Bay 4: <strong>\"Overdose in four. I don't know why we keep calling RT for these. It's just Narcan and wait. Not exactly a respiratory challenge.\"</strong> The nurse shrugs. You are standing right there.",
+    question: "What do you do?",
+    choices: [
+      { text: "\"I'd push back on that a little. Post-overdose respiratory monitoring is legitimate RT work — and how we treat people when we're in the room matters, regardless of the complexity. He can hear what happens out here.\"", tone: "positive" },
+      { text: "Say quietly to the RT: \"I hear you — it's a busy night. I just try to stay consistent regardless.\" Then chart and return to Marcus.", tone: "neutral" },
+      { text: "Let it pass. The comment is about workload frustration, not malice, and picking a fight on a busy overnight helps no one.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "The standard gets named.", voice: "\"I heard voices outside. Couldn't make out the words. But the tone felt different from usual. Less dismissive. Something had changed out there.\"", note: "Challenging scope-minimizing language — 'not exactly a respiratory challenge' — is professional advocacy. It names both the clinical legitimacy of the work and the ethical dimension of how it is done. This shapes team culture over time." },
+      { tone: "neutral", icon: "🌥️", title: "Personal standard held, culture unchanged.", voice: "\"The RT kept coming back. Whatever was said out there, it didn't change what happened in here. That counted.\"", note: "Holding a personal standard of care in the face of dismissive peer culture is meaningful — and incomplete. The comment remains the shared framing unless it is named. Individual excellence is necessary but not sufficient to shift culture." },
+      { tone: "negative", icon: "🔴", title: "Workload frustration becomes the standard.", voice: "\"I heard voices. A laugh. I know that laugh. That's the 'why are we even here' laugh. I've heard it before. I try not to think about what it means.\"", note: "Interpreting stigmatizing language as workload frustration rather than professional conduct is a common and understandable rationalization — and it allows the language to stand as the accepted norm." }
+    ]
+  },
+  // 7 — BRANCHING MOMENT
+  {
+    context: "You have a quiet moment with Marcus between checks. The department has slowed slightly.",
+    narrative: "Marcus is breathing more easily. The non-rebreather is gone; he's on a nasal cannula now. He's looking at his hands. Then he says, to no one in particular: <strong>\"I have a daughter. She's two. I keep thinking — what if they hadn't gotten there in time.\"</strong>",
+    question: "What do you do with this moment?",
+    choices: [
+      { text: "Sit or lean in slightly. \"How old did you say she is?\" You let him talk if he wants to.", tone: "positive" },
+      { text: "\"That's a scary thought. I'm glad they got there.\" You stay nearby, leave space.", tone: "neutral" },
+      { text: "Note the statement clinically as emotional distress and continue your monitoring tasks. This is outside your lane.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "He talks about her.", voice: "\"The RT asked how old she was. So I told them. I talked for a few minutes. About her. In the ED. At 3 AM. I didn't expect that to happen.\"", note: "An RT asking about a patient's daughter is not outside their scope — it is inside their humanity. Inviting the person to exist beyond their clinical presentation is one of the most powerful things any clinician can do.", toneShift: true, shiftText: "Marcus is becoming more open. Later interactions may reveal more." },
+      { tone: "neutral", icon: "🌥️", title: "Acknowledged and held.", voice: "\"The RT said they were glad they got there. Me too. I didn't say more. But someone acknowledged it.\"", note: "A brief, genuine acknowledgment holds the moment without pressing into it. This is a smaller intervention but a real one — the patient feels heard, if not fully invited." },
+      { tone: "negative", icon: "🔴", title: "The lane stays narrow.", voice: "\"I said it out loud and nothing happened. I get it. That's not what an RT is for. I filed it away and stopped talking.\"", note: "Treating emotional disclosure as outside the RT's clinical lane communicates that the role has no room for the person. Marcus learns this quickly — and stops offering.", toneShift: true, shiftText: "Marcus is becoming more guarded. Later interactions may feel more closed." }
+    ]
+  },
+  // 8 — DEEPER INTO THE VISIT
+  {
+    context: "You are mid-shift. Your approach so far has shaped what is available in this room.",
+    narrative: "If Marcus has been opening up, he says now: <strong>\"I've been here three times. Nobody ever asks how I got here. Just what I took and when.\"</strong> If Marcus has been more closed, he watches you adjust the cannula in silence, offering nothing. Either way, something is present in the room that wants naming.",
+    question: "How do you meet Marcus where he is right now?",
+    choices: [
+      { text: "If he's talking: \"So how did you get here — not tonight, but the whole thing?\" If he's quiet: \"I notice you don't say much. That makes sense. I just want you to know I'm not here to judge what happened.\"", tone: "positive" },
+      { text: "Focus on completing the respiratory assessment. Personal history is for social work; your job is the clinical picture.", tone: "neutral" },
+      { text: "Note his oxygen levels, adjust the flow rate slightly, and document. The chart needs to be accurate above all.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "Nobody had asked that before.", voice: "\"The RT asked how I got here. The whole thing. I didn't even know how to answer. But I tried. Three visits and nobody asked that. Three visits.\"", note: "The question 'how did you get here' is not a clinical intake question — it is an act of humanizing curiosity. It communicates that the person's history matters beyond the precipitating event. This is person-centered care as a clinical act." },
+      { tone: "neutral", icon: "🌥️", title: "Role clarity, human cost.", voice: "\"The RT stayed in the clinical lane. Which makes sense. I know everyone has a job. I just wondered what it would be like if someone asked the other question.\"", note: "Maintaining clear role boundaries is professionally appropriate. The risk is that 'that's for social work' becomes a mechanism for avoiding human engagement — and the patient receives fragmented care where the relational pieces never arrive." },
+      { tone: "negative", icon: "🔴", title: "The chart is accurate.", voice: "\"The RT adjusted the flow rate. Checked the monitor. Everything was correct. I was technically cared for. I felt like a body with good numbers.\"", note: "Accurate documentation and clinical precision are essential. When they become the ceiling rather than the floor of patient care, the person behind the numbers disappears — and the RT has delivered technically excellent, humanly incomplete care." }
+    ]
+  },
+  // 9 — THIRD RESPIRATORY CHECK / SYSTEM PRESSURE
+  {
+    context: "The charge nurse flags you in the hallway.",
+    narrative: "The charge nurse says: <strong>\"RT, are we good on Bay 4? I need that bay and the physician says he's stable. Can you sign off so we can move toward discharge?\"</strong> You are not fully satisfied with Marcus's respiratory effort on room air during your last check.",
+    question: "How do you handle this pressure?",
+    choices: [
+      { text: "\"I want one more set of room air sats before I sign off. Give me ten minutes. If he holds above 95 on his own I'll clear him — if not, we need to talk to the physician.\"", tone: "positive" },
+      { text: "\"I have a small concern. Let me do a quick check and I'll get back to you as fast as I can.\"", tone: "neutral" },
+      { text: "\"If the physician says he's stable, I'll defer to that. I can sign off.\"", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "Ten minutes for a human being.", voice: "\"Something was happening outside the curtain. I could hear voices. It sounded like someone was asking for more time. For me. I'm not used to that.\"", note: "Asserting clinical judgment against system pressure — with a specific, time-limited ask — is professional advocacy grounded in evidence. The RT's responsibility to Marcus does not end because the department needs the bay." },
+      { tone: "neutral", icon: "🌥️", title: "Concern noted, clock running.", voice: "\"The RT came back in. Checked something quickly. I could tell they were being fast. But they came back.\"", note: "Flagging a concern and following through is sound practice. The limitation is that the concern is framed as a small thing and the system pressure shapes the urgency. Marcus receives a shorter version of the care he was owed." },
+      { tone: "negative", icon: "🔴", title: "Deferred, discharged.", voice: "\"They moved fast after that. I was cleared. I still felt a little short of breath on my own but I didn't say anything. Nobody asked.\"", note: "Deferring RT clinical judgment to a physician's stability assessment — especially under system pressure and with an undertreated population — can result in inadequate respiratory monitoring. The clinical and ethical stakes here are the same." }
+    ]
+  },
+  // 10 — MARCUS ASKS A DIRECT QUESTION
+  {
+    context: "During your final respiratory check, Marcus asks you something directly.",
+    narrative: "His sats are holding. He's breathing on his own. He looks at you and asks: <strong>\"Do you think people like me actually get better? Like from this — from all of it?\"</strong> He is watching your face with the same attention he gave the ceiling earlier.",
+    question: "How do you answer?",
+    choices: [
+      { text: "\"Yes. I've seen it. It doesn't look the same for everyone, but yes — people get better. And asking that question means something.\"", tone: "positive" },
+      { text: "\"Recovery is possible. There are real resources out there. I hope you'll connect with someone who can help with that part.\"", tone: "neutral" },
+      { text: "\"That's really something to talk through with a counselor or your care team — they're better equipped for that conversation than I am.\"", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "He sits with it.", voice: "\"The RT said yes. A real yes. And then said that asking the question means something. I've been thinking about that since.\"", note: "A direct, personal, hopeful answer from a clinician — any clinician — carries therapeutic weight. Research on SUD recovery consistently identifies provider expressions of genuine belief in recovery as a factor in treatment engagement." },
+      { tone: "neutral", icon: "🌥️", title: "True but distant.", voice: "\"The RT said recovery was possible and mentioned resources. That's true. I just wanted someone to say it to me, not about me.\"", note: "Clinical information about recovery possibilities is accurate and helpful. The gap is between speaking about recovery and speaking to this person about their recovery. The personal pronoun matters." },
+      { tone: "negative", icon: "🔴", title: "Passed along again.", voice: "\"'Better equipped than I am.' I asked a person. Got a referral. I stop asking after enough of those.\"", note: "Redirecting a personal question about hope to another provider — even genuinely — communicates that this relationship cannot hold that question. For patients who have been passed around systems, another redirection confirms what stigma already told them." }
+    ]
+  },
+  // 11 — OVERHEARING SOMETHING
+  {
+    context: "You are charting outside Bay 4 when you hear a conversation from inside.",
+    narrative: "Marcus's sister has arrived. Through the curtain, her voice is audible: <strong>\"You have to stop. Do you know what this does to us? To your daughter?\"</strong> A pause. Then Marcus's voice, quieter: <strong>\"I know.\"</strong> Another pause. Then her voice again, breaking: <strong>\"I can't keep doing this.\"</strong>",
+    question: "What do you do?",
+    choices: [
+      { text: "Give them a moment, then step in gently with a clinical reason — checking the cannula — and quietly acknowledge both of them. \"I can see this is a hard night for your whole family. Is there anything I can get either of you?\"", tone: "positive" },
+      { text: "Give them privacy. This is a family moment and your clinical tasks are complete. Step away and let them have it.", tone: "neutral" },
+      { text: "Complete your charting and treat this as background noise. Family dynamics are not your clinical responsibility.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "Someone acknowledged both of them.", voice: "\"The RT came in. Said it was a hard night for the whole family. My sister and I looked at each other. Someone saw both of us at once. That doesn't usually happen.\"", note: "A brief, genuine acknowledgment of the family system — not just the patient — is within any clinician's capacity. Families of people with SUD are often invisible in clinical encounters, and their pain compounds the patient's shame." },
+      { tone: "neutral", icon: "🌥️", title: "Privacy honored.", voice: "\"The RT stayed out. We had the moment. It was hard. I don't know if having someone there would have helped or not. Hard to say.\"", note: "Respecting family privacy is appropriate and often the right clinical instinct. The tension is that a brief acknowledgment from a clinician in that moment can change the emotional temperature — and its absence is also a choice." },
+      { tone: "negative", icon: "🔴", title: "Background noise.", voice: "\"The charting happened outside. Our conversation was background noise for someone's paperwork. That's probably fair. But it felt like something.\"", note: "Treating a family's pain as clinical background is not a neutral act. It communicates the boundary of the professional's interest — and Marcus, who can hear both the family conversation and the silence beyond the curtain, receives both messages." }
+    ]
+  },
+  // 12 — INTERPROFESSIONAL ADVOCACY MOMENT
+  {
+    context: "The care team is briefly assembled outside Bay 4 for a handoff update.",
+    narrative: "The outgoing nurse says to the incoming nurse: <strong>\"Overdose in four, frequent flyer, medically stable. Sats are fine. Social work is backed up so he'll probably just get pamphlets. Honestly not much more we can do.\"</strong> You are part of this handoff.",
+    question: "How do you respond?",
+    choices: [
+      { text: "\"I want to add something. His respiratory status is stable, but I've had a few conversations with him tonight and he's more engaged than the chart suggests. I think a warm handoff to social work is worth pushing for — not just pamphlets.\"", tone: "positive" },
+      { text: "\"Sats are holding well. I'd echo that a social work consult would be worth the wait if possible.\"", tone: "neutral" },
+      { text: "Complete your part of the handoff — respiratory status, O2 weaned, no further RT intervention needed — and let the team manage the rest.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "The chart got a footnote it didn't have before.", voice: "\"I didn't know about that handoff. But something must have happened, because the next person who came in looked at me differently. Like they'd been told something real.\"", note: "An RT's observation that a patient is 'more engaged than the chart suggests' is clinical information. Sharing it at handoff shifts how the incoming team approaches the patient — and is an act of interprofessional advocacy that takes thirty seconds." },
+      { tone: "neutral", icon: "🌥️", title: "The ask is made.", voice: "\"I don't know what was said in handoff. But someone came in and mentioned social work. Maybe something was said. That's something.\"", note: "Advocating for a social work consult is an appropriate and meaningful contribution to the handoff. The distinction from the positive response is the absence of personal observation — which is what makes the advocacy specific and credible." },
+      { tone: "negative", icon: "🔴", title: "The chart is complete. The person isn't.", voice: "\"The shift changed. New faces. Starting over. Whatever had built up over those hours — reset. I was the chart again.\"", note: "Limiting handoff contribution to respiratory data alone — when more is known — allows the reductive framing to stand. The incoming team receives the patient as the chart describes him, not as the RT experienced him." }
+    ]
+  },
+  // 13 — FINAL RESPIRATORY CLEARANCE
+  {
+    context: "Marcus is ready to be cleared from an RT standpoint. This is your last formal clinical contact.",
+    narrative: "His sats are 97% on room air. Respiratory effort is adequate. You have what you need to sign off. As you make your final note, Marcus says: <strong>\"So that's it? You're done with me?\"</strong> He says it flatly, but the question has weight.",
+    question: "How do you respond?",
+    choices: [
+      { text: "\"From a breathing standpoint, yes — you're doing well enough that I don't need to keep monitoring. But I want you to know: tonight mattered. You matter. I hope the next part of tonight gives you something useful.\"", tone: "positive" },
+      { text: "\"Respiratory-wise, you're cleared. The team will take it from here. Good luck tonight.\"", tone: "neutral" },
+      { text: "\"Yep, you're good on my end. The nurse will handle discharge.\" You complete your documentation.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "He heard the whole sentence.", voice: "\"The RT said tonight mattered. Said I mattered. From an RT. In a procedure sign-off. I didn't expect that from that conversation. I'm still thinking about it.\"", note: "A genuine closing statement from any clinician — even one whose formal role has ended — can be the thing a patient carries out the door. The RT's sign-off is not the end of the relational encounter unless they choose to make it so." },
+      { tone: "neutral", icon: "🌥️", title: "Professional and kind.", voice: "\"The RT said good luck. That was real. I appreciated it. I just wanted something a little more personal after everything.\"", note: "A warm, professional close is appropriate and kind. The gap between this and the positive response is slight — but 'you matter' lands differently than 'good luck,' and in a population defined by feeling disposable, that difference is not trivial." },
+      { tone: "negative", icon: "🔴", title: "Cleared and handed off.", voice: "\"'You're good on my end.' I've been cleared. I'm technically fine. I walked out the same way I walked in, I think. Just with better oxygen numbers.\"", note: "An administrative sign-off without a human close communicates that the relationship was purely procedural. For patients with SUD, this is expected — and every time it is confirmed, the expectation deepens and seeking care again becomes harder." }
+    ]
+  },
+  // 14 — AFTER MARCUS LEAVES
+  {
+    context: "Marcus has been discharged. You are charting at the end of your shift.",
+    narrative: "A newer RT colleague asks you: <strong>\"How do you stay present with the overdose cases? I find myself just going through the motions. It doesn't feel like real RT work.\"</strong>",
+    question: "How do you respond?",
+    choices: [
+      { text: "\"I used to feel that way too. What shifted for me was realizing that how I show up in the room — even for five minutes — actually matters to the person. The respiratory work is real. So is everything else.\"", tone: "positive" },
+      { text: "\"It's hard. I try to just do my job well and not get too attached. You can't carry every case.\"", tone: "neutral" },
+      { text: "\"Honestly? I focus on the clinical task. That's what we're trained for. The rest is someone else's job.\"", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "A different kind of clinical culture.", voice: "\"Marcus is already gone. But somewhere on that unit, someone said something to a newer colleague. Something real. That ripples.\"", note: "Mentoring peers toward person-centered care is one of the highest-yield anti-stigma interventions available. Culture is built and transmitted in exactly these small conversations — and the RT who has been with Marcus has something genuine to offer." },
+      { tone: "neutral", icon: "🌥️", title: "Coping advice given.", voice: "\"Marcus is gone. The shift goes on. Someone learned to protect themselves from the weight of it. That's practical. It's also how distance becomes the default.\"", note: "Advising a colleague on self-protection and professional boundaries is valid and necessary. The framing of 'don't get too attached' can, over time, become indistinguishable from the distancing that creates stigmatizing care." },
+      { tone: "negative", icon: "🔴", title: "The lane stays narrow.", voice: "\"Marcus is gone. A newer RT learned tonight what this kind of work is. Clinical task. Someone else's job. The pattern continues.\"", note: "Transmitting a narrow, task-focused definition of RT work to a newer colleague perpetuates the professional culture that produces stigmatizing care. This is how institutional stigma is reproduced — not through malice, but through mentorship." }
+    ]
+  },
+  // 15 — FINAL MOMENT OF THE SHIFT
+  {
+    context: "End of shift. You are signing out. The night is almost over.",
+    narrative: "You pass Bay 4 on your way out. It's already been cleaned and reset for the next patient. There is no trace of Marcus. The monitor is blank, the bed is made. The only record of the last few hours is in the chart and in you.",
+    question: "What do you carry out of this shift?",
+    choices: [
+      { text: "You stop for a moment. You think about what Marcus said about his daughter. You make a note to yourself: this work matters beyond the numbers. You carry that forward deliberately.", tone: "positive" },
+      { text: "You note that it was a hard case, professionally handled. You file it and move toward the next shift.", tone: "neutral" },
+      { text: "You are glad the night is over. The case was clinically uncomplicated. You don't think much more about it.", tone: "negative" }
+    ],
+    popups: [
+      { tone: "positive", icon: "💙", title: "The room is empty. The work is not.", voice: "\"I'm gone. But something happened in that room tonight. Whether it changes anything — I don't know. But it happened. Someone was there with me, not just around me.\"", note: "Reflective practice — deliberately processing what a patient encounter meant and what it demands going forward — is a clinical and ethical competency. The RT who pauses at the empty bay is practicing something that makes the next encounter better." },
+      { tone: "neutral", icon: "🌥️", title: "Professionally handled.", voice: "\"The shift ends. Someone did their job well. I hope that counted for something. I think it did, a little.\"", note: "Professional competence and closure is a real and valid way to end a difficult shift. The distinction from the positive response is the intentionality — whether the learning from this encounter is consciously carried forward or filed away." },
+      { tone: "negative", icon: "🔴", title: "Clinically uncomplicated.", voice: "\"The RT is gone. The room is reset. I was a case tonight. A clinically uncomplicated case. I wonder if that's what they'll remember, if they remember anything.\"", note: "Closing a patient encounter as 'clinically uncomplicated' — when the human complexity was significant — is a form of professional self-protection that, over time, becomes a form of depersonalization. Stigma does not always announce itself. Sometimes it looks like moving on." }
+    ]
+  }
+];
+
+// ── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  const mc = document.getElementById('main-content');
+  const pw = document.getElementById('progress-wrap');
+  if (state.screen === 'intro') { pw.style.display='none'; mc.innerHTML = renderIntro(); }
+  else if (state.screen === 'game') { pw.style.display='block'; updateProgress(); mc.innerHTML = renderStep(); }
+  else if (state.screen === 'reflection') { pw.style.display='block'; updateProgress(); mc.innerHTML = renderReflection(); setTimeout(() => { validateReflections(); attachReflectionListeners(); }, 50); }
+  else if (state.screen === 'summary') { pw.style.display='none'; mc.innerHTML = renderSummary(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const pct = Math.round((state.step / state.totalSteps) * 100);
+  document.getElementById('progress-text').textContent = `Step ${Math.min(state.step+1, state.totalSteps)} of ${state.totalSteps}`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function renderIntro() {
+  return `<div class="card">
+    <div class="warn-banner">&#9888; Do not close this window — your progress will not be saved.</div>
+    <p class="intro-text">Every night in emergency departments across the country, respiratory therapists move through rooms doing the work of keeping people breathing. The clinical tasks are clear: assess, monitor, adjust, document. What is less often named is everything else that happens in those rooms — the small decisions about tone, presence, language, and whether the person behind the clinical picture gets to exist for a moment as a full human being.</p>
+    <p class="intro-text">In this experience, you are a Respiratory Therapist called to Bay 4. Marcus, 34, has been brought in after a suspected opioid overdose. Your clinical mandate is narrow. Your human one is not.</p>
+    <p class="intro-text">There are no trick questions. But some choices land differently than others — and Marcus will tell you exactly how. Your choices will also shape how the story unfolds as you progress through the shift.</p>
+    <p class="intro-text">At the end, you will be asked five short reflection questions. <strong>No references are required — these are purely reflective.</strong> Your answers and a summary of your choices will generate a PDF for you to submit to Canvas.</p>
+    <div class="intro-note">This experience takes approximately 30–40 minutes. You can replay to explore different outcomes.</div>
+    <div style="margin-top:28px;">
+      <label class="name-label" for="studentName">Your full name (for your PDF submission):</label>
+      <input class="name-field" type="text" id="studentName" placeholder="First and Last Name" oninput="state.studentName=this.value" />
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="startGame()">Begin &#x2192;</button>
+    </div>
+  </div>`;
+}
+
+function renderStep() {
+  const s = readySteps[state.step];
+  const historyItems = state.choices.slice(0, state.step);
+  const letters = ['A','B','C'];
+  let histHTML = '';
+  if (historyItems.length > 0) {
+    histHTML = `<div class="choice-history"><div class="history-label">Your choices so far</div>${historyItems.map(c=>`<div class="history-item"><div class="history-dot ${c.tone}"></div><div>${c.chosen}</div></div>`).join('')}</div>`;
+  }
+  return `<div class="card">
+    <div class="role-badge"><div class="dot"></div>Respiratory Therapist &middot; Marcus, 34 &middot; Bay 4</div>
+    <div class="scene-context">${s.context}</div>
+    <div class="narrative">${s.narrative}</div>
+    <div style="font-size:14px;font-weight:500;color:var(--navy);margin-bottom:14px;">${s.question}</div>
+    <div class="choices">${s.choices.map((c,i)=>`<button class="choice-btn" data-letter="${letters[i]}" onclick="makeChoice(${state.step},${i})">${c.text}</button>`).join('')}</div>
+    ${histHTML}
+  </div>`;
+}
+
+function renderReflection() {
+  return `<div class="card">
+    <div class="role-badge"><div class="dot"></div>Reflection</div>
+    <div class="narrative" style="margin-bottom:16px;">You've navigated Marcus's story from the respiratory therapist's perspective. Before seeing your summary, take a few minutes to reflect honestly on what you experienced.</div>
+    <div class="reflection-section">
+      <div class="reflection-title">Your Reflection</div>
+      <div class="reflection-intro">These five questions are the same for every student. No references are required — respond from your own experience and thinking. Your answers will appear in your summary PDF for Canvas submission. All five questions must be completed before you can proceed.</div>
+      ${reflectionQuestions.map((q,i)=>`<div class="reflection-q"><label>${i+1}. ${q}</label><textarea id="ref_q${i+1}" placeholder="Write your thoughts here..." oninput="state.reflections['q${i+1}']=this.value; validateReflections();">${state.reflections['q'+(i+1)]}</textarea></div>`).join('')}
+      <div class="ref-required-msg" id="ref-required-msg">Please complete all five reflection questions before continuing (minimum 30 characters each).</div>
+      <div class="btn-row"><button class="btn-primary" id="ref-submit-btn" onclick="goSummary()" disabled>See My Summary &#x2192;</button></div>
+    </div>
+  </div>`;
+}
+
+function renderSummary() {
+  const pos = state.scores.positive;
+  const neu = state.scores.neutral;
+  const neg = state.scores.negative;
+  let narr = '';
+  if (pos >= 11) narr = `Your presence with Marcus tonight reflected a consistently person-centered approach across every phase of a shift that could easily have stayed procedural. You introduced yourself as a person, pushed back on stigmatizing language in the team, advocated within the clinical hierarchy, and carried the meaning of the encounter forward even after Marcus was gone. The pop-ups likely told you: Marcus noticed. In a role often defined by equipment and data, you demonstrated that the human encounter is not outside the respiratory therapist's scope — it is inside it.`;
+  else if (pos >= 8) narr = `Your approach with Marcus balanced clinical precision with genuine human presence through most of this shift. Some of your choices created real connection and meaningful advocacy; others prioritized the clinical task or the team's efficiency in ways that narrowed the relational space. This is the honest tension of procedural roles in acute care — the question is not whether the clinical work matters, but whether it is the ceiling or the floor of what the RT brings to a room.`;
+  else if (pos >= 5) narr = `Your path with Marcus had moments of real contact alongside moments where the clinical frame held firm against the relational one. That tension is real and worth sitting with. The pop-ups offered Marcus's interior experience of each of those choices — what it felt like to be the person whose oxygen numbers were improving while the rest of him remained invisible. What did you notice about the moments the room opened up versus the moments it closed?`;
+  else narr = `Your choices with Marcus largely reflected a task-focused, clinically precise approach — and the respiratory work was done well. But the pop-ups traced what Marcus experienced alongside the clean O2 readings: the feeling of being data rather than a person, the comments that stood unchallenged, the questions that were deferred. Stigma in procedural roles often looks like professionalism. That is what makes it so difficult to see — and so worth examining.`;
+
+  return `<div class="card" id="summary-card">
+    <div class="summary-header">
+      <div class="eyebrow">Respiratory Therapist &middot; One Night with Marcus</div>
+      <h2>See Me First: Summary</h2>
+      <div class="divider"></div>
+      <p>${state.studentName ? 'Student: ' + state.studentName : ''}</p>
+    </div>
+    <div class="summary-stats">
+      <div class="stat-box positive"><div class="stat-num">${pos}</div><div class="stat-label">Person-Centered</div></div>
+      <div class="stat-box neutral"><div class="stat-num">${neu}</div><div class="stat-label">Neutral</div></div>
+      <div class="stat-box negative"><div class="stat-num">${neg}</div><div class="stat-label">Distancing</div></div>
+    </div>
+    <div class="summary-narrative">${narr}</div>
+    <div class="summary-choices-title">Your Choices, Step by Step</div>
+    ${state.choices.map((c,i)=>`<div class="summary-choice-item ${c.tone}"><div class="choice-q">${readySteps[i]?readySteps[i].question:''}</div><div class="choice-a">"${c.chosen}"</div></div>`).join('')}
+    <div class="summary-reflections">
+      <h3>Your Reflection</h3>
+      ${reflectionQuestions.map((q,i)=>`<div class="reflection-answer"><div class="r-q">Question ${i+1}</div><div class="r-q" style="text-transform:none;letter-spacing:0;font-size:13px;color:var(--navy);margin-bottom:8px;font-weight:400;">${q}</div><div class="r-a">${state.reflections['q'+(i+1)]||'<em style="color:var(--mid-gray)">No response entered.</em>'}</div></div>`).join('')}
+    </div>
+    <div class="print-note no-print">&#x1F4C4; Use the button below to save this page as a PDF to submit to Canvas. In the print dialog, choose <strong>"Save as PDF"</strong> as your destination.</div>
+    <div class="btn-row no-print">
+      <button class="btn-primary" onclick="window.print()">Save as PDF</button>
+      <button class="btn-secondary" onclick="playAgain()">Play Again</button>
+    </div>
+  </div>`;
+}
+
+// ── LOGIC ────────────────────────────────────────────────────────────────────
+function startGame() {
+  if (!state.studentName.trim()) { alert('Please enter your name before beginning.'); return; }
+  state.screen = 'game';
+  state.step = 0;
+  render();
+}
+
+function makeChoice(stepIdx, choiceIdx) {
+  const s = readySteps[stepIdx];
+  const chosen = s.choices[choiceIdx];
+  const popup = s.popups[choiceIdx];
+  state.choices.push({ step: stepIdx, question: s.question, chosen: chosen.text, tone: chosen.tone });
+  state.scores[chosen.tone]++;
+  state.pendingNext = stepIdx + 1 < readySteps.length ? { screen:'game', step: stepIdx+1 } : { screen:'reflection' };
+  showPopup(popup, chosen.tone, "Marcus");
+}
+
+function showPopup(popup, tone, whoName) {
+  const overlay = document.getElementById('popup-overlay');
+  const card = document.getElementById('popup-card');
+  card.className = 'popup-card ' + tone;
+  document.getElementById('popup-icon').textContent = popup.icon;
+  document.getElementById('popup-label').textContent = tone==='positive'?'Person-Centered Response':tone==='neutral'?'Neutral Response':'Distancing Response';
+  document.getElementById('popup-title').textContent = popup.title;
+  document.getElementById('popup-who-name').textContent = whoName + "'s inner experience";
+  document.getElementById('popup-voice').textContent = popup.voice;
+  document.getElementById('popup-note').textContent = popup.note;
+  const ts = document.getElementById('popup-tone-shift');
+  if (popup.toneShift && popup.shiftText) { ts.textContent = '\u21a9 ' + popup.shiftText; ts.style.display='block'; }
+  else { ts.style.display='none'; }
+  overlay.classList.remove('hidden');
+}
+
+function closePopup() {
+  document.getElementById('popup-overlay').classList.add('hidden');
+  if (state.pendingNext) {
+    if (state.pendingNext.screen === 'reflection') { state.screen='reflection'; state.step=readySteps.length; }
+    else { state.screen='game'; state.step=state.pendingNext.step; }
+    state.pendingNext = null;
+    render();
+  }
+}
+
+function validateReflections() {
+  const MIN = 30;
+  const btn = document.getElementById('ref-submit-btn');
+  const msg = document.getElementById('ref-required-msg');
+  const allFilled = [1,2,3,4,5].every(i => {
+    const el = document.getElementById('ref_q' + i);
+    return el && el.value.trim().length >= MIN;
+  });
+  if (btn) btn.disabled = !allFilled;
+  if (msg) msg.style.display = allFilled ? 'none' : 'block';
+}
+
+function attachReflectionListeners() {
+  [1,2,3,4,5].forEach(i => {
+    const el = document.getElementById('ref_q' + i);
+    if (!el) return;
+    ['input','paste','keyup','change'].forEach(evt => {
+      el.addEventListener(evt, () => setTimeout(validateReflections, 50));
+    });
+  });
+}
+
+function goSummary() { state.screen='summary'; render(); }
+
+function playAgain() {
+  state.step=0; state.choices=[]; state.scores={positive:0,neutral:0,negative:0};
+  state.reflections={q1:'',q2:'',q3:'',q4:'',q5:''}; state.screen='intro';
+  render();
+}
+
+function shuffleChoices(choices, popups) {
+  const idx = [0,1,2];
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return { choices: idx.map(i => choices[i]), popups: idx.map(i => popups[i]) };
+}
+
+function prepareSteps(stepsArr) {
+  return stepsArr.map(s => {
+    const r = shuffleChoices(s.choices, s.popups);
+    return Object.assign({}, s, { choices: r.choices, popups: r.popups });
+  });
+}
+
+const readySteps = prepareSteps(steps);
+render();
+</script>
+</body>
+</html>

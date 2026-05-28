@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>See Me First – Community Social Worker</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#F9F5EE;--warm-white:#FDFAF5;--sage:#7A9E87;--sage-dark:#5A7D68;--sage-light:#C4D9CB;--terracotta:#C4714A;--terracotta-light:#EDD5C4;--navy:#2C3E50;--navy-light:#3D5166;--charcoal:#3A3A3A;--mid-gray:#7A7A7A;--light-gray:#E8E3DB;--gold:#C9A84C;--gold-light:#F0E4C0;--shadow:rgba(44,62,80,0.12);--shadow-deep:rgba(44,62,80,0.22);}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background-color:var(--cream);color:var(--charcoal);min-height:100vh;line-height:1.65;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.4;}
+  #app{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:40px 24px 80px;}
+  .game-header{text-align:center;margin-bottom:48px;animation:fadeDown 0.8s ease both;}
+  .game-header .eyebrow{font-size:11px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--sage-dark);margin-bottom:12px;}
+  .game-header h1{font-family:'Lora',serif;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:600;color:var(--navy);line-height:1.2;margin-bottom:8px;}
+  .game-header .subtitle{font-size:15px;color:var(--mid-gray);font-style:italic;font-family:'Lora',serif;}
+  .divider{width:60px;height:2px;background:linear-gradient(90deg,var(--sage),var(--terracotta));margin:20px auto;border-radius:2px;}
+  .progress-wrap{margin-bottom:32px;}
+  .progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--mid-gray);margin-bottom:6px;font-weight:500;}
+  .progress-track{height:4px;background:var(--light-gray);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:4px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1);}
+  .card{background:var(--warm-white);border-radius:16px;padding:40px 44px;box-shadow:0 4px 24px var(--shadow),0 1px 4px var(--shadow);border:1px solid rgba(255,255,255,0.8);animation:fadeUp 0.5s ease both;position:relative;overflow:hidden;}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--sage),var(--gold),var(--terracotta));}
+  .role-badge{display:inline-flex;align-items:center;gap:8px;background:var(--sage-light);color:var(--sage-dark);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:500;letter-spacing:0.05em;margin-bottom:20px;}
+  .role-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--sage-dark);}
+  .scene-context{background:var(--gold-light);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:14px 18px;font-size:13px;color:var(--charcoal);margin-bottom:24px;font-style:italic;line-height:1.6;}
+  .narrative{font-family:'Lora',serif;font-size:17px;color:var(--navy);line-height:1.8;margin-bottom:32px;}
+  .narrative strong{color:var(--terracotta);font-weight:600;}
+  .choices{display:flex;flex-direction:column;gap:12px;margin-top:8px;}
+  .choice-btn{background:var(--warm-white);border:2px solid var(--light-gray);border-radius:10px;padding:16px 20px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--charcoal);transition:all 0.2s ease;line-height:1.5;position:relative;padding-left:48px;}
+  .choice-btn::before{content:attr(data-letter);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--light-gray);color:var(--mid-gray);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease;}
+  .choice-btn:hover{border-color:var(--sage);background:#F3F8F5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(122,158,135,0.15);}
+  .choice-btn:hover::before{background:var(--sage);color:white;}
+  .popup-overlay{position:fixed;inset:0;background:rgba(44,62,80,0.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn 0.3s ease;backdrop-filter:blur(3px);}
+  .popup-overlay.hidden{display:none;}
+  .popup-card{background:var(--warm-white);border-radius:20px;max-width:540px;width:100%;padding:36px;box-shadow:0 20px 60px var(--shadow-deep);animation:popUp 0.35s cubic-bezier(0.34,1.56,0.64,1) both;position:relative;max-height:90vh;overflow-y:auto;}
+  .popup-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:20px 20px 0 0;}
+  .popup-card.positive::before{background:linear-gradient(90deg,var(--sage),#A8D5B5);}
+  .popup-card.neutral::before{background:linear-gradient(90deg,var(--gold),#E8C96A);}
+  .popup-card.negative::before{background:linear-gradient(90deg,var(--terracotta),#D4896A);}
+  .popup-icon{font-size:36px;margin-bottom:12px;display:block;}
+  .popup-label{font-size:11px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:10px;}
+  .popup-card.positive .popup-label{color:var(--sage-dark);}
+  .popup-card.neutral .popup-label{color:var(--gold);}
+  .popup-card.negative .popup-label{color:var(--terracotta);}
+  .popup-title{font-family:'Lora',serif;font-size:20px;color:var(--navy);margin-bottom:14px;line-height:1.35;}
+  .popup-voice{font-family:'Lora',serif;font-size:15px;font-style:italic;color:var(--navy-light);line-height:1.7;margin-bottom:20px;padding:16px 18px;background:var(--cream);border-radius:10px;border-left:3px solid;}
+  .popup-card.positive .popup-voice{border-color:var(--sage);}
+  .popup-card.neutral .popup-voice{border-color:var(--gold);}
+  .popup-card.negative .popup-voice{border-color:var(--terracotta);}
+  .popup-note{font-size:13px;color:var(--mid-gray);line-height:1.6;margin-bottom:22px;}
+  .popup-tone-shift{font-size:13px;font-style:italic;color:var(--sage-dark);background:var(--sage-light);border-radius:8px;padding:10px 14px;margin-bottom:18px;}
+  .popup-continue{width:100%;background:var(--navy);color:white;border:none;border-radius:10px;padding:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all 0.2s ease;}
+  .popup-continue:hover{background:var(--navy-light);transform:translateY(-1px);}
+  .choice-history{margin-top:20px;border-top:1px solid var(--light-gray);padding-top:16px;}
+  .history-label{font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--mid-gray);margin-bottom:10px;}
+  .history-item{font-size:13px;color:var(--mid-gray);padding:6px 0;border-bottom:1px dotted var(--light-gray);line-height:1.5;display:flex;gap:10px;align-items:flex-start;}
+  .history-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+  .history-dot.positive{background:var(--sage);}
+  .history-dot.neutral{background:var(--gold);}
+  .history-dot.negative{background:var(--terracotta);}
+  .reflection-section{margin-top:32px;padding-top:28px;border-top:2px solid var(--light-gray);}
+  .reflection-title{font-family:'Lora',serif;font-size:20px;color:var(--navy);margin-bottom:8px;}
+  .reflection-intro{font-size:14px;color:var(--mid-gray);margin-bottom:24px;line-height:1.6;}
+  .reflection-q{margin-bottom:22px;}
+  .reflection-q label{display:block;font-size:14px;font-weight:500;color:var(--navy);margin-bottom:8px;line-height:1.5;}
+  .reflection-q textarea{width:100%;border:2px solid var(--light-gray);border-radius:10px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--charcoal);resize:vertical;min-height:90px;background:var(--cream);transition:border-color 0.2s ease;line-height:1.6;}
+  .reflection-q textarea:focus{outline:none;border-color:var(--sage);background:var(--warm-white);}
+  .btn-primary{background:var(--sage-dark);color:white;border:none;border-radius:10px;padding:14px 28px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all 0.2s ease;}
+  .btn-primary:hover{background:var(--sage);transform:translateY(-1px);box-shadow:0 4px 12px rgba(122,158,135,0.3);}
+  .btn-secondary{background:transparent;color:var(--navy);border:2px solid var(--navy);border-radius:10px;padding:12px 24px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all 0.2s ease;}
+  .btn-secondary:hover{background:var(--navy);color:white;}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;}
+  .summary-header{text-align:center;margin-bottom:32px;}
+  .summary-header h2{font-family:'Lora',serif;font-size:26px;color:var(--navy);margin-bottom:8px;}
+  .summary-header p{font-size:14px;color:var(--mid-gray);font-style:italic;}
+  .summary-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+  .stat-box{background:var(--cream);border-radius:12px;padding:20px 16px;text-align:center;border:1px solid var(--light-gray);}
+  .stat-box .stat-num{font-family:'Lora',serif;font-size:32px;font-weight:600;line-height:1;margin-bottom:6px;}
+  .stat-box.positive .stat-num{color:var(--sage-dark);}
+  .stat-box.neutral .stat-num{color:var(--gold);}
+  .stat-box.negative .stat-num{color:var(--terracotta);}
+  .stat-box .stat-label{font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid-gray);}
+  .summary-narrative{background:linear-gradient(135deg,var(--sage-light) 0%,var(--gold-light) 100%);border-radius:14px;padding:24px 28px;margin-bottom:28px;font-family:'Lora',serif;font-size:16px;color:var(--navy);line-height:1.75;}
+  .summary-choices-title{font-family:'Lora',serif;font-size:18px;color:var(--navy);margin-bottom:16px;}
+  .summary-choice-item{padding:14px 16px;border-radius:10px;margin-bottom:10px;border-left:4px solid;background:var(--warm-white);font-size:14px;line-height:1.6;}
+  .summary-choice-item.positive{border-color:var(--sage);}
+  .summary-choice-item.neutral{border-color:var(--gold);}
+  .summary-choice-item.negative{border-color:var(--terracotta);}
+  .summary-choice-item .choice-q{font-weight:500;color:var(--navy);margin-bottom:4px;font-size:13px;}
+  .summary-choice-item .choice-a{color:var(--charcoal);font-style:italic;}
+  .summary-reflections{margin-top:28px;}
+  .summary-reflections h3{font-family:'Lora',serif;font-size:18px;color:var(--navy);margin-bottom:16px;}
+  .reflection-answer{background:var(--cream);border-radius:10px;padding:16px 18px;margin-bottom:12px;border:1px solid var(--light-gray);}
+  .reflection-answer .r-q{font-size:12px;font-weight:500;color:var(--sage-dark);letter-spacing:0.05em;margin-bottom:6px;text-transform:uppercase;}
+  .reflection-answer .r-a{font-size:14px;color:var(--charcoal);line-height:1.65;font-style:italic;}
+  .print-note{background:var(--terracotta-light);border-radius:10px;padding:14px 18px;font-size:13px;color:var(--charcoal);margin:24px 0;line-height:1.6;border-left:3px solid var(--terracotta);}
+  .intro-text{font-family:'Lora',serif;font-size:17px;color:var(--navy);line-height:1.85;margin-bottom:20px;}
+  .intro-note{font-size:13px;color:var(--mid-gray);font-style:italic;line-height:1.6;padding:14px 18px;background:var(--cream);border-radius:8px;border:1px solid var(--light-gray);margin-bottom:28px;}
+  .warn-banner{background:#FFF3CD;border:1px solid #F0C040;border-radius:8px;padding:12px 18px;font-size:13px;color:#7A5C00;margin-bottom:24px;font-weight:500;}
+  .name-field{width:100%;border:2px solid var(--light-gray);border-radius:10px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--charcoal);background:var(--cream);transition:border-color 0.2s ease;margin-bottom:8px;}
+  .name-field:focus{outline:none;border-color:var(--sage);background:var(--warm-white);}
+  .name-label{font-size:14px;font-weight:500;color:var(--navy);margin-bottom:8px;display:block;}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes popUp{from{opacity:0;transform:scale(0.88) translateY(10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+  @media print{body{background:white;}body::before{display:none;}.no-print{display:none !important;}.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid;}}
+  @media(max-width:600px){.card{padding:24px 20px;}.summary-stats{gap:10px;}.stat-box{padding:14px 8px;}.stat-box .stat-num{font-size:24px;}}
+
+  .popup-who { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:8px; }
+  .popup-card.positive .popup-who { color:var(--sage-dark); }
+  .popup-card.neutral .popup-who { color:#9A7B1A; }
+  .popup-card.negative .popup-who { color:var(--terracotta); }
+  .popup-who-icon { font-size:15px; }
+  .popup-why { background:#EAF0F6; border-left:3px solid var(--navy-light); border-radius:0 8px 8px 0; padding:12px 16px; margin-bottom:22px; }
+  .popup-why-label { font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--navy); margin-bottom:6px; }
+  .popup-why-text { font-size:13px; color:var(--navy-light); line-height:1.6; }
+  .ref-required-msg { font-size:13px; color:var(--terracotta); margin-bottom:16px; font-weight:500; display:none; }
+  .btn-primary:disabled { opacity:0.45; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="game-header">
+    <div class="eyebrow">Community Social Worker · An Interactive Learning Experience</div>
+    <h1>See Me First</h1>
+    <div class="divider"></div>
+    <div class="subtitle">A journey through stigma, substance use, and compassionate care</div>
+  </header>
+  <div id="progress-wrap" class="progress-wrap" style="display:none;">
+    <div class="progress-label"><span id="progress-text">Step 1 of 15</span><span>Community Social Worker</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div id="main-content"></div>
+  <div class="popup-overlay hidden" id="popup-overlay">
+    <div class="popup-card" id="popup-card">
+      <span class="popup-icon" id="popup-icon"></span>
+      <div class="popup-label" id="popup-label"></div>
+      <div class="popup-title" id="popup-title"></div>
+      <div class="popup-who"><span class="popup-who-icon">&#x1F4AD;</span><span id="popup-who-name"></span></div>
+      <div class="popup-voice" id="popup-voice"></div>
+      <div class="popup-tone-shift" id="popup-tone-shift" style="display:none;"></div>
+      <div class="popup-why"><div class="popup-why-label">Why this matters</div><div class="popup-why-text" id="popup-note"></div></div>
+      <button class="popup-continue" onclick="closePopup()">Continue the story →</button>
+    </div>
+  </div>
+</div>
+<script>
+const state={
+  screen:'intro',studentName:'',step:0,totalSteps:15,
+  choices:[],scores:{positive:0,neutral:0,negative:0},
+  pendingNext:null,reflections:{q1:'',q2:'',q3:'',q4:'',q5:''}
+};
+
+const reflectionQuestions=[
+  "Reflect on a moment in this scenario where your instincts surprised you. What did that reveal about your own assumptions or biases?",
+  "Identify one choice you made that you would change if you played again. What would you do differently, and why?",
+  "How did Renee's perspective (shown in the pop-ups) shift your understanding of how stigma feels from the inside?",
+  "Name one concrete strategy you would use in your own professional role to reduce stigma for people affected by substance use disorder.",
+  "How does person-centered care look different in practice from what might feel like the easier or more routine response?"
+];
+
+const steps=[
+  // 1
+  {
+    context:"Renee, 41, returns to your community services office after a relapse. She had been in recovery for 14 months. She looks ashamed walking through the door.",
+    narrative:"Renee had been one of your success stories. She had her apartment, reconnected with her children, and found part-time work. Now she sits in the waiting area, not making eye contact. A colleague at the front desk says to you quietly: <strong>\"She's back. Guess it didn't last.\"</strong>",
+    question:"How do you respond to your colleague?",
+    choices:[
+      {text:"\"Relapse is part of recovery for a lot of people. I'm glad she came back — that took courage.\"",tone:"positive"},
+      {text:"Give a neutral nod and go greet Renee without engaging the comment.",tone:"neutral"},
+      {text:"Don't respond. There's no time. Walk in and ask Renee what happened.",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"A reframe, out loud.",voice:"\"I could hear some of it from the waiting room. I couldn't make out the words. But one voice sounded different. That's why I stayed.\"",note:"Naming relapse as part of recovery — not a failure — in front of other staff shapes organizational culture. This is one of the most powerful anti-stigma actions available to you: language in the workplace."},
+      {tone:"neutral",icon:"🌥️",title:"The comment stands.",voice:"\"I heard them talking. Couldn't hear the words. The way it sounded... I almost left.\"",note:"Choosing not to engage the comment is safer than agreeing — but the culture of the workplace shapes how every client who walks through that door feels. Inaction isn't neutral."},
+      {tone:"negative",icon:"🔴",title:"Renee is already fragile.",voice:"\"I heard them. I heard the tone. I almost left. I still might. I shouldn't have come back.\"",note:"For someone returning after a relapse, shame is already acute. A dismissive comment from staff in a service setting can be enough to break the fragile determination it took to walk back in."}
+    ]
+  },
+  // 2
+  {
+    context:"You sit down with Renee in a private room.",
+    narrative:"Renee is quiet for a long moment. Then: <strong>\"I know I messed up. You don't have to say it.\"</strong> She's bracing for your reaction. Her hands are folded tightly in her lap.",
+    question:"What do you say?",
+    choices:[
+      {text:"\"I wasn't going to. What I was going to say is: I'm glad you're here.\"",tone:"positive"},
+      {text:"\"Nobody thinks you messed up. Let's just talk about where you are right now.\"",tone:"neutral"},
+      {text:"\"Let's not focus on the past. What do we need to put in place going forward?\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"She exhales.",voice:"\"The social worker wasn't going to say it. Interrupted the thing I'd already said to myself a hundred times this week. I exhaled. I didn't know I was holding my breath.\"",note:"Directly countering the client's anticipated shame response — before it can settle — is a profound moment of person-centered care. It names the relational intention: I am here for you, not to evaluate you."},
+      {tone:"neutral",icon:"🌥️",title:"Reframing, but gently sidestepping.",voice:"\"The social worker said nobody thinks I messed up. I don't totally believe that. But I appreciated the attempt.\"",note:"Gently redirecting shame is better than ignoring it. But the phrase 'nobody thinks' may not be fully believed — and can feel like a polite deflection rather than genuine engagement."},
+      {tone:"negative",icon:"🔴",title:"Forward, but the pain remains.",voice:"\"We moved on quickly. I understand. There are other clients. But I still feel like a problem to be managed. Forward doesn't fix that.\"",note:"Solution-focused approaches have great value — but moving to action before acknowledging the emotional experience of the person in front of you can feel dismissive of the very real weight they carried through the door."}
+    ]
+  },
+  // 3
+  {
+    context:"Renee explains what led to the relapse.",
+    narrative:"Her daughter stopped contact. She lost her job. She watches you carefully as she speaks, looking for judgment. Then: <strong>\"I know the triggers. I know what I'm supposed to do. I just... didn't.\"</strong> She pauses. \"Is there even a point to starting over again?\"",
+    question:"How do you respond to her question?",
+    choices:[
+      {text:"\"That question makes complete sense. Can we sit with it for a second before we answer it? What does 'starting over' feel like to you right now?\"",tone:"positive"},
+      {text:"\"Of course there's a point. You've done it before and you can do it again. Fourteen months is real.\"",tone:"neutral"},
+      {text:"\"Recovery isn't linear. Relapse is common. Statistically, most people relapse before achieving long-term recovery.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"She feels heard, not fixed.",voice:"\"The social worker didn't answer right away. Asked what it felt like. Like they weren't in a rush to talk me out of it. Like the question itself mattered.\"",note:"Sitting with the question rather than rushing to answer it communicates that the person's experience is worthy of exploration. This is the difference between empathy and reassurance — both matter, but order matters too."},
+      {tone:"neutral",icon:"🌥️",title:"Encouragement lands, but partially.",voice:"\"The social worker reminded me of the 14 months. I know that. I know I did it. I just don't know if I can again. The encouragement is kind. It's just not enough.\"",note:"Positive reframing and highlighting past strengths is a legitimate clinical technique. But when hopelessness is deep, it can feel like the worker isn't fully receiving the weight of what's being expressed."},
+      {tone:"negative",icon:"🔴",title:"Statistics don't reach the pain.",voice:"\"Statistically. I'm a statistic now. I wanted someone to tell me there was a point. I got a data point.\"",note:"Clinical framing, even accurate and well-intentioned, can feel cold when someone is in acute emotional pain. Psychoeducation has its place — but that place is rarely the exact moment of expressed hopelessness."}
+    ]
+  },
+  // 4
+  {
+    context:"A supervisor interrupts the session.",
+    narrative:"Your supervisor, Director Castillo, knocks and opens the door: <strong>\"Sorry to interrupt — just a reminder that we need to keep first appointments to 45 minutes. Caseloads are at capacity.\"</strong> Renee watches this exchange. The door closes.",
+    question:"How do you handle what just happened?",
+    choices:[
+      {text:"Turn back to Renee: \"I want you to know that time pressure doesn't change what matters here. You have my full attention for the rest of this session.\"",tone:"positive"},
+      {text:"Continue the conversation without addressing the interruption, keeping an eye on the clock.",tone:"neutral"},
+      {text:"\"I want to make sure we use our time well. Let's focus on the most pressing things today.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"The clock becomes less loud.",voice:"\"The social worker named it. Said the time pressure doesn't change what matters. I felt the difference between being managed and being helped.\"",note:"When institutional demands intrude on a therapeutic encounter, acknowledging them and then explicitly recentering the client communicates that the relationship takes precedence over the system."},
+      {tone:"neutral",icon:"🌥️",title:"Continued, but the clock is now in the room.",voice:"\"The social worker kept going. I was aware of the time. I started editing what I said.\"",note:"Choosing not to name the interruption leaves its effect intact. Renee noticed it, and began to calibrate her disclosure accordingly. The unsaid things accumulate."},
+      {tone:"negative",icon:"🔴",title:"Pressing things. She's a pressing thing.",voice:"\"'Most pressing things.' That's me. I'm a pressing thing. I said the practical stuff and kept the real stuff to myself.\"",note:"Efficiency language in a therapeutic context signals that the session is now about problem-solving rather than the person. Clients hear this and respond accordingly — giving you the answers that will move the appointment forward."}
+    ]
+  },
+  // 5
+  {
+    context:"Renee mentions her children.",
+    narrative:"Renee's two children are living with her mother. She hasn't seen them in three weeks. She says: <strong>\"My mom keeps saying I need to earn the right to see them again. Like I'm not their parent.\"</strong> Her voice is tight.",
+    question:"How do you respond?",
+    choices:[
+      {text:"\"That must be incredibly painful — to feel like you have to prove yourself to your own children. What does 'earning it' look like in your head?\"",tone:"positive"},
+      {text:"\"That's a hard situation. Family dynamics during recovery can be complicated. How are you managing that emotionally?\"",tone:"neutral"},
+      {text:"\"Maintaining family relationships is an important recovery support. Let's think about how to structure a visit plan.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"The real pain gets named.",voice:"\"The social worker said 'prove yourself to your own children.' That's exactly what it feels like. Nobody had said it back to me like that. I cried.\"",note:"Reflecting language back with precision — especially the emotional accuracy of the phrasing — communicates that you are truly receiving what someone is saying, not processing it."},
+      {tone:"neutral",icon:"🌥️",title:"Heard, but moved quickly.",voice:"\"The social worker called it hard and asked how I was managing. I said 'okay.' Which means nothing. The real answer was underneath.\"",note:"Acknowledging difficulty and asking about coping is sound practice. But moving to management before the emotion is fully held can cause the real answer to stay hidden beneath the acceptable one."},
+      {tone:"negative",icon:"🔴",title:"A visit plan.",voice:"\"We're making a visit plan. For me to see my own children. I know that's practical. I just needed someone to be angry about it with me first.\"",note:"Moving to practical planning before emotional acknowledgment is a common pattern in service-oriented care. It communicates efficiency at the cost of attunement — and clients often need the attunement before they can use the plan."}
+    ]
+  },
+  // 6
+  {
+    context:"Renee's housing is under threat.",
+    narrative:"Renee's apartment is at risk — she missed rent during the relapse. She has three weeks before possible eviction. Her face tightens as she tells you, ashamed to need help with something she had managed herself. She says: <strong>\"I hate that I'm back here asking for this.\"</strong>",
+    question:"How do you respond to her shame about needing help?",
+    choices:[
+      {text:"\"Coming back took more strength than staying away. And the fact that you hate needing help? That tells me how hard you've worked to build something real.\"",tone:"positive"},
+      {text:"\"That's understandable. A lot of people feel that way. Let's see what we can do about the housing situation.\"",tone:"neutral"},
+      {text:"\"That's what we're here for. Let's get the paperwork started and see what emergency resources are available.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"The shame reframes.",voice:"\"The social worker turned it around. I hate needing help — and they called that strength. I hadn't thought about it that way. I sat up a little.\"",note:"Reframing shame-inducing moments as evidence of strength and investment is one of the most powerful moves in person-centered social work. It doesn't minimize the difficulty — it recontextualizes it."},
+      {tone:"neutral",icon:"🌥️",title:"Normalized, moved past.",voice:"\"The social worker said it was understandable. It is. But I still feel it. We moved to logistics. Which is what needs to happen. But I still feel it.\"",note:"Normalizing is important and often sufficient. But noting that something is common is not the same as meeting the person inside their specific experience of it."},
+      {tone:"negative",icon:"🔴",title:"The shame lives on.",voice:"\"We started the paperwork. Of course. That's what this is. I'm a case file again.\"",note:"Efficiency in service delivery is necessary. But when emotional content is bypassed in favor of process, the message received — even if unintended — is that the person's inner experience is less important than the forms."}
+    ]
+  },
+  // 7 — BRANCHING
+  {
+    context:"A quiet moment opens up mid-session.",
+    narrative:"The formal parts of the conversation have been covered. Renee has stopped talking. She's looking at her hands. The silence is not uncomfortable — it's the kind that holds something. She says quietly: <strong>\"Can I tell you something that doesn't really go anywhere?\"</strong>",
+    question:"What do you do with this moment?",
+    choices:[
+      {text:"\"Yes. You don't have to go anywhere with it.\"",tone:"positive"},
+      {text:"\"Of course — though I want to make sure we have time to finish the housing paperwork too.\"",tone:"neutral"},
+      {text:"\"Sure, though I want to flag that we have about ten minutes left.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"She tells you the thing.",voice:"\"The social worker said yes. Just yes. No conditions. I told them about the night it happened. The real night. I've never told anyone that.\"",note:"The invitation to say something that 'doesn't have to go anywhere' is a rare and fragile offer. Meeting it with an unconditional yes signals that the relationship can hold the full person, not just the functional parts.",toneShift:true,shiftText:"Renee is becoming more open. Later moments may reveal something deeper."},
+      {tone:"neutral",icon:"🌥️",title:"Half open.",voice:"\"The social worker said yes but mentioned the paperwork. I told a smaller version of the thing. It was enough. Mostly.\"",note:"A qualified yes is still a yes — but the condition shapes what gets said. When safety feels partial, disclosure is calibrated accordingly.",toneShift:false},
+      {tone:"negative",icon:"🔴",title:"Ten minutes.",voice:"\"Ten minutes. I said 'never mind. It's not important.' It was the most important thing.\"",note:"Naming time pressure at the moment someone opens a door communicates that what follows is an inconvenience. The most important things are often the last things said — and they require an open door.",toneShift:true,shiftText:"Renee is becoming more guarded. Later moments may feel more transactional."}
+    ]
+  },
+  // 8
+  {
+    context:"Renee says something she's never said out loud before.",
+    narrative:"She tells you: <strong>\"The night I relapsed, I was sober for exactly one year and two weeks. I had a cake. I blew out a candle. And then I sat alone in my apartment and thought: nothing feels different. And I didn't know what to do with that.\"</strong> She looks at you. \"Is that stupid?\"",
+    question:"How do you respond?",
+    choices:[
+      {text:"\"No. That's one of the loneliest moments in recovery and almost nobody talks about it. When the milestone arrives and it doesn't feel like you thought it would.\"",tone:"positive"},
+      {text:"\"It's not stupid at all. It sounds like you were expecting something to shift and it didn't. That's a really hard experience.\"",tone:"neutral"},
+      {text:"\"That's a really important insight. Have you explored what your expectations of recovery look like with a counselor or in a support group?\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"She feels less alone in something she'd never named.",voice:"\"The social worker named it. 'One of the loneliest moments in recovery.' And said almost nobody talks about it. I felt less strange. Less broken.\"",note:"Naming a specific emotional experience with precision — and situating it as common without minimizing it — is a sophisticated clinical and human response. Renee felt less alone in something she thought was only hers."},
+      {tone:"neutral",icon:"🌥️",title:"Heard, held.",voice:"\"The social worker said it wasn't stupid and reflected the feeling back. That was good. I felt less exposed.\"",note:"Validating and reflecting is sound practice. The gap between this and the positive response is the level of specificity — naming the experience precisely lands differently than paraphrasing it."},
+      {tone:"negative",icon:"🔴",title:"Redirected at the wrong moment.",voice:"\"Support group. Right. I said something real and it became a referral. I stopped talking.\"",note:"Referral after disclosure — even an appropriate referral — can communicate that the moment exceeds what this relationship can hold. The insight belongs in the room first, not immediately shipped elsewhere."}
+    ]
+  },
+  // 9
+  {
+    context:"The supervisor follows up with you after the session.",
+    narrative:"Director Castillo stops you: <strong>\"Renee's file is getting long. We have to be realistic about what this agency can sustain. If she's not making progress by the next quarterly review, we may need to discuss stepping her down to lower-intensity services.\"</strong>",
+    question:"How do you respond?",
+    choices:[
+      {text:"\"I want to push back on 'progress' as the metric here. She came back after a relapse — that's not regression, that's engagement. I'd like to advocate for a fuller picture at the review.\"",tone:"positive"},
+      {text:"\"I understand the resource constraints. I'll document carefully and make sure the review reflects where she actually is.\"",tone:"neutral"},
+      {text:"\"Understood. I'll make sure she's aware of what the expectations are going forward.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"The metric gets challenged.",voice:"\"I didn't know about this conversation. But the social worker didn't give me up. I found out later. I kept my appointment. Something in how I was treated told me it was safe.\"",note:"Advocating for a client's complexity within the constraints of institutional metrics is a professional responsibility. Naming what 'progress' really looks like in recovery — engagement, not linear milestones — is a clinical and ethical act."},
+      {tone:"neutral",icon:"🌥️",title:"Documented carefully.",voice:"\"I didn't know what was said. But I didn't get a different message at my next visit. The social worker held the space. I felt it.\"",note:"Careful documentation as advocacy is a real and undervalued tool. The limitation is that it doesn't push back on the framing itself — which can perpetuate a metric that doesn't serve this population."},
+      {tone:"negative",icon:"🔴",title:"Expectations become the relationship.",voice:"\"Something changed in how the social worker talked to me after that. More about what I needed to show. Less about how I actually was. I felt the shift.\"",note:"When institutional expectations are absorbed and then transmitted to the client, the relationship begins to feel evaluative rather than supportive. Clients often sense this before they can name it — and it erodes trust."}
+    ]
+  },
+  // 10
+  {
+    context:"Renee comes in for a follow-up session and brings something new.",
+    narrative:"Renee arrives and says she attended an AA meeting for the first time in eight months. She adds quickly: <strong>\"Don't make it a bigger deal than it is. I went. I sat in the back. I left before it was over.\"</strong>",
+    question:"How do you receive this?",
+    choices:[
+      {text:"\"You went. That's the whole story. Everything else — the back row, leaving early — that's just the conditions. The going is real.\"",tone:"positive"},
+      {text:"\"That's a meaningful step. How did it feel?\"",tone:"neutral"},
+      {text:"\"That's great. It might be worth trying to stay for the full meeting next time — connection is a big part of what makes those spaces work.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"She lets it be real.",voice:"\"The social worker stripped away all my qualifications. Said the going is real. I'd been arguing against it myself. The social worker didn't let me.\"",note:"Clients often pre-minimize their own progress before the clinician can respond — as a defense against disappointment. Refusing to accept the minimization, gently and with warmth, is a powerful affirmation."},
+      {tone:"neutral",icon:"🌥️",title:"Named and explored.",voice:"\"The social worker called it meaningful and asked how it felt. Good question. I thought about it. I said something true.\"",note:"Affirming and exploring is solid practice. The distinction from the positive response is subtle but real: validating the whole act unconditionally before asking about the experience."},
+      {tone:"negative",icon:"🔴",title:"Already on to next time.",voice:"\"Next time. I just told them about this time. We're already at next time. I won't mention meetings again.\"",note:"Immediately orienting toward improvement after a person shares a tentative first step communicates that the step itself isn't enough. For someone who pre-minimized the action, this confirms their own doubt."}
+    ]
+  },
+  // 11
+  {
+    context:"A peer support specialist is available for referral.",
+    narrative:"You have access to a peer support specialist, Destiny, who is in long-term recovery and works with your agency. You consider whether and how to introduce her to Renee.",
+    question:"How do you approach this?",
+    choices:[
+      {text:"Tell Renee about Destiny specifically — her background, her role, and why you thought of her for Renee: \"She's been where you are. I think you two might really connect.\"",tone:"positive"},
+      {text:"Mention that the agency has a peer support specialist available and ask if Renee would be interested.",tone:"neutral"},
+      {text:"Add the peer support referral to Renee's service plan for the supervisor's review.",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"A person, not a service.",voice:"\"The social worker told me about Destiny by name. Said they thought we'd connect. I looked her up online. I called her.\"",note:"Warm, personalized introductions to peer support dramatically increase uptake. The difference between 'there's a specialist' and 'I thought of you specifically for this person' is the difference between a service and a relationship."},
+      {tone:"neutral",icon:"🌥️",title:"Available and acknowledged.",voice:"\"The social worker mentioned there was someone. I said I'd think about it. I might.\"",note:"Presenting options without personalization is accurate and appropriate. The gap is in the connection — Renee has no reason to call someone she doesn't know anything about."},
+      {tone:"negative",icon:"🔴",title:"It went on the plan.",voice:"\"It's on the plan. That's where things go to be forgotten. I didn't know who this person was or why I'd call them.\"",note:"Service plans are administrative tools. When referrals live only in plans and not in conversations, they rarely result in contact. Peer support is most effective when it's offered relationally, not bureaucratically."}
+    ]
+  },
+  // 12
+  {
+    context:"Renee brings up her daughter directly.",
+    narrative:"In this session, Renee says her daughter, who is 19, called her for the first time in two months. They talked for twenty minutes. Renee says: <strong>\"She didn't forgive me. But she called. I don't know what to do with that.\"</strong>",
+    question:"How do you sit with this?",
+    choices:[
+      {text:"\"You don't have to do anything with it yet. Sometimes something happening is enough — you don't have to know what it means today.\"",tone:"positive"},
+      {text:"\"That sounds like an important step. How did the conversation feel?\"",tone:"neutral"},
+      {text:"\"That's progress in that relationship. It might be worth thinking about how to build on that contact carefully.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"Permission not to resolve it.",voice:"\"The social worker said I didn't have to do anything with it yet. That's exactly what I needed. I'd been trying to figure out what it meant for three days.\"",note:"Giving permission to not-yet-know is a profound form of support. The instinct to help people make meaning can inadvertently pressure them to move faster than the experience allows."},
+      {tone:"neutral",icon:"🌥️",title:"Held and explored.",voice:"\"Asked how it felt. Good question. I said complicated. We talked about that.\"",note:"Turning toward the emotional experience is sound and valuable. The distinction from the positive response is subtle: exploring how it felt still asks for something, while the positive response first simply gives permission to rest in the ambiguity."},
+      {tone:"negative",icon:"🔴",title:"Already building on it.",voice:"\"'Build on it carefully.' I just wanted to sit in the fact that she called. Now we're strategizing. I put that part of myself away.\"",note:"Moving to relationship strategy before the emotional meaning has been fully absorbed is a common pattern in action-oriented care. It communicates efficiency at the cost of the moment itself."}
+    ]
+  },
+  // 13
+  {
+    context:"Renee expresses something about how she has been perceived.",
+    narrative:"Renee says: <strong>\"I feel like everywhere I go, people see 'addict' before they see me. Even here, sometimes. Like my whole file is who I used to be.\"</strong> She says it matter-of-factly, like it's just true.",
+    question:"How do you respond?",
+    choices:[
+      {text:"\"That's a real thing — and I want to name it. The language in your file, the way services are structured — a lot of it was built around deficits, not people. I hear you saying you're more than that. You are.\"",tone:"positive"},
+      {text:"\"I can hear how exhausting that is. I try to see you as a whole person, not a diagnosis.\"",tone:"neutral"},
+      {text:"\"That's an important insight. Let's think about how to build on your strengths in your service plan.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"The system gets named.",voice:"\"The social worker agreed — and named the system, not just their own intentions. I've heard 'I see you as a whole person' before. This was different. They named the structure.\"",note:"Acknowledging structural and institutional stigma — rather than just expressing personal good intentions — demonstrates a deeper and more credible form of awareness. Renee has heard 'I see you' before. She needs someone who also sees the system."},
+      {tone:"neutral",icon:"🌥️",title:"Personal intention named.",voice:"\"The social worker said they try to see me as a whole person. I believe them. I've felt that. I just wish the system felt that way too.\"",note:"Expressing personal commitment to whole-person care is genuine and meaningful. The gap is in not acknowledging the systemic dimension of what Renee named — which can feel like the individual effort stands apart from the larger problem she's describing."},
+      {tone:"negative",icon:"🔴",title:"Strengths-based planning.",voice:"\"Strengths in the service plan. I said something about how I'm perceived as a person and we're going to update the plan. I don't know whether to laugh or cry.\"",note:"Pivoting to strengths-based planning when someone expresses something about identity and stigma is a mismatch — even when well-intentioned. The plan is not the response to the feeling."}
+    ]
+  },
+  // 14
+  {
+    context:"Renee shares that she is considering applying for a job.",
+    narrative:"Renee mentions she saw a job posting for a peer support position at a recovery center. She says: <strong>\"I know it's probably too soon. I'm probably not ready. I don't know why I'm even telling you this.\"</strong>",
+    question:"How do you respond?",
+    choices:[
+      {text:"\"You're telling me because it matters to you. And 'probably not ready' and 'probably too soon' — those are predictions, not facts. What would ready look like?\"",tone:"positive"},
+      {text:"\"That's a meaningful goal. Let's think about what steps might help you feel more prepared.\"",tone:"neutral"},
+      {text:"\"That's a big step. It's worth making sure your recovery is stable enough first — a high-stress environment could be risky right now.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"She stops arguing against herself.",voice:"\"The social worker called my predictions predictions. Not facts. I hadn't separated those. We talked for twenty minutes about what ready would look like. I have a list.\"",note:"Distinguishing between predictions and facts is a core cognitive and motivational move. Inviting the client to define 'ready' for themselves hands the agency back — rather than the worker deciding when the client is ready."},
+      {tone:"neutral",icon:"🌥️",title:"Steps and preparation.",voice:"\"The social worker helped me think about steps. That was useful. I still think I pre-disqualified myself and the social worker didn't fully name that.\"",note:"Goal-focused support is appropriate and helpful. The limitation is not challenging the self-disqualification before moving to steps — which can unintentionally accept the premise that she probably isn't ready."},
+      {tone:"negative",icon:"🔴",title:"The risk warning lands hard.",voice:"\"High-stress. Risky. I said I was just thinking about it. We spent the session talking about why I shouldn't. I'm not going to mention goals again.\"",note:"Caution about timing and stability is sometimes clinically appropriate — but when delivered before the dream is even fully expressed, it can function as a ceiling rather than a guardrail."}
+    ]
+  },
+  // 15
+  {
+    context:"A final session for this phase of services. The ending matters.",
+    narrative:"Renee is moving to less frequent check-ins. She looks more grounded than the day she walked back in. She says: <strong>\"I don't know if I'm going to be able to do this. But I think I know I'm not alone in it anymore. That's different.\"</strong>",
+    question:"How do you close this chapter with Renee?",
+    choices:[
+      {text:"\"'Not alone anymore' — that's not a small thing. That's actually everything. And you built that. You came back. You kept coming. You did that.\"",tone:"positive"},
+      {text:"\"That's real growth. Recovery is a lifelong process and you've shown you can do it. You know where we are.\"",tone:"neutral"},
+      {text:"\"Let's make sure you have a strong plan for the next phase. I'll document your progress and we'll set a check-in date.\"",tone:"negative"}
+    ],
+    popups:[
+      {tone:"positive",icon:"💙",title:"She carries something real.",voice:"\"The social worker said that I built the 'not alone' feeling. That I came back. That I did that. Nobody said that before. I did do that.\"",note:"Closing with a reflection on the client's active agency — what they did, not just what happened — sends them forward with something internal and durable. This is the most person-centered possible ending: the person leaves with more of themselves."},
+      {tone:"neutral",icon:"🌥️",title:"A real, warm close.",voice:"\"The social worker affirmed the growth and reminded me I know where to find them. That matters. I left feeling okay.\"",note:"Affirming progress and availability is warm and appropriate. The distinction from the positive response is subtle: 'you've shown you can' versus 'you did this' — one reflects capacity, the other reflects action."},
+      {tone:"negative",icon:"🔴",title:"The plan and the date.",voice:"\"Check-in date. Documentation. I said something true and we moved to logistics. I know that's how it has to work. I just wished for a different ending.\"",note:"Administrative closings are necessary — but leading with them rather than following the emotional close with them can reduce what was a meaningful moment to a bureaucratic transaction. The person remembers the last thing."}
+    ]
+  }
+];
+
+function render(){
+  const mc=document.getElementById('main-content');
+  const pw=document.getElementById('progress-wrap');
+  if(state.screen==='intro'){pw.style.display='none';mc.innerHTML=renderIntro();}
+  else if(state.screen==='game'){pw.style.display='block';updateProgress();mc.innerHTML=renderStep();}
+  else if(state.screen==='reflection'){pw.style.display='block';updateProgress();mc.innerHTML=renderReflection();setTimeout(()=>{validateReflections();attachReflectionListeners();},50);}
+  else if(state.screen==='summary'){pw.style.display='none';mc.innerHTML=renderSummary();}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(){
+  const pct=Math.round((state.step/state.totalSteps)*100);
+  document.getElementById('progress-text').textContent=`Step ${Math.min(state.step+1,state.totalSteps)} of ${state.totalSteps}`;
+  document.getElementById('progress-fill').style.width=pct+'%';
+}
+
+function renderIntro(){
+  return `<div class="card">
+    <div class="warn-banner">⚠️ Do not close this window — your progress will not be saved.</div>
+    <p class="intro-text">Every day, people in recovery walk through the doors of service agencies carrying not just their histories, but the weight of how they expect to be seen. What they find — the language, the tone, the assumptions — can be the difference between someone staying and someone walking back out.</p>
+    <p class="intro-text">In this experience, you are a Community Social Worker. Renee, 41, has returned to your agency after a relapse. You knew her when she was doing well. You'll navigate the complexity of what it means to hold space for someone's return without judgment — and under significant institutional pressure.</p>
+    <p class="intro-text">There are no trick questions. But some choices land differently than others — and Renee will tell you exactly how. Your choices will also shape how the story unfolds as you progress.</p>
+    <p class="intro-text">At the end, you will be asked five short reflection questions. <strong>No references are required — these are purely reflective.</strong> Your answers and a summary of your choices will generate a PDF for you to submit to Canvas.</p>
+    <div class="intro-note">This experience takes approximately 30–40 minutes. You can replay to explore different outcomes.</div>
+    <div style="margin-top:28px;">
+      <label class="name-label" for="studentName">Your full name (for your PDF submission):</label>
+      <input class="name-field" type="text" id="studentName" placeholder="First and Last Name" oninput="state.studentName=this.value"/>
+    </div>
+    <div class="btn-row"><button class="btn-primary" onclick="startGame()">Begin →</button></div>
+  </div>`;
+}
+
+function renderStep(){
+  const s=readySteps[state.step];
+  const hist=state.choices.slice(0,state.step);
+  const letters=['A','B','C'];
+  let histHTML='';
+  if(hist.length>0){histHTML=`<div class="choice-history"><div class="history-label">Your choices so far</div>${hist.map(c=>`<div class="history-item"><div class="history-dot ${c.tone}"></div><div>${c.chosen}</div></div>`).join('')}</div>`;}
+  return `<div class="card">
+    <div class="role-badge"><div class="dot"></div>Community Social Worker · Renee, 41 · Returning Client</div>
+    <div class="scene-context">${s.context}</div>
+    <div class="narrative">${s.narrative}</div>
+    <div style="font-size:14px;font-weight:500;color:var(--navy);margin-bottom:14px;">${s.question}</div>
+    <div class="choices">${s.choices.map((c,i)=>`<button class="choice-btn" data-letter="${letters[i]}" onclick="makeChoice(${state.step},${i})">${c.text}</button>`).join('')}</div>
+    ${histHTML}
+  </div>`;
+}
+
+function renderReflection(){
+  return `<div class="card">
+    <div class="role-badge"><div class="dot"></div>Reflection</div>
+    <div class="narrative" style="margin-bottom:16px;">You've navigated Renee's return. Before seeing your summary, take a few minutes to reflect honestly on what you experienced.</div>
+    <div class="reflection-section">
+      <div class="reflection-title">Your Reflection</div>
+      <div class="reflection-intro">These five questions are the same for every student. No references are required — respond from your own experience and thinking. Your answers will appear in your summary PDF for Canvas submission.</div>
+      ${reflectionQuestions.map((q,i)=>`<div class="reflection-q"><label>${i+1}. ${q}</label><textarea id="ref_q${i+1}" placeholder="Write your thoughts here..." oninput="state.reflections['q${i+1}']=this.value">${state.reflections['q'+(i+1)]}</textarea></div>`).join('')}
+      <div class="ref-required-msg" id="ref-required-msg">Please complete all five reflection questions before continuing (minimum 30 characters each).</div>
+      <div class="btn-row"><button class="btn-primary" id="ref-submit-btn" onclick="goSummary()" disabled>See My Summary →</button></div>
+    </div>
+  </div>`;
+}
+
+function renderSummary(){
+  const pos=state.scores.positive, neu=state.scores.neutral, neg=state.scores.negative;
+  let narr='';
+  if(pos>=11) narr=`Your work with Renee reflected a consistently person-centered approach across nearly every encounter. You named shame, held ambiguity, advocated within institutional constraints, and closed with genuine acknowledgment of her agency. The pop-ups likely told you: Renee felt seen in a way that was qualitatively different from what she expected when she walked back through the door. Research on therapeutic alliance in SUD care consistently identifies this quality of relationship as the primary driver of sustained engagement — and you built it, choice by choice.`;
+  else if(pos>=8) narr=`Your approach with Renee balanced genuine care with the real pressures of institutional social work. Most of your choices created connection and held space for her full experience — and some prioritized efficiency, process, or caution in ways that narrowed the relational depth. That balance is honest and human. The pop-ups offered you Renee's interior experience of each calibration. What did you notice in the moments when the connection deepened versus when it flattened?`;
+  else if(pos>=5) narr=`Your path with Renee had real moments of connection alongside moments shaped by institutional demands, time pressure, and the pull of professional process. Renee's story reflects what happens when someone encounters both care and constraint in the same relationship — they adapt their disclosure to what feels safe. What did your choices reveal about the conditions that allowed her to open up versus the ones that caused her to hold back?`;
+  else narr=`Your choices with Renee often reflected the structures of institutional social work — forms, plans, time constraints, supervisor directives, referral pathways. None of these is without value. But the pop-ups traced Renee's interior experience of each of those structures. Stigma in service settings rarely looks like rejection. It often looks like paperwork before presence, a plan before a feeling, a referral before a name. That is what makes it so consequential — and so easy to not see.`;
+
+  return `<div class="card" id="summary-card">
+    <div class="summary-header">
+      <div class="eyebrow">Community Social Worker · Renee's Return</div>
+      <h2>See Me First: Summary</h2>
+      <div class="divider"></div>
+      <p>${state.studentName?'Student: '+state.studentName:''}</p>
+    </div>
+    <div class="summary-stats">
+      <div class="stat-box positive"><div class="stat-num">${pos}</div><div class="stat-label">Person-Centered</div></div>
+      <div class="stat-box neutral"><div class="stat-num">${neu}</div><div class="stat-label">Neutral</div></div>
+      <div class="stat-box negative"><div class="stat-num">${neg}</div><div class="stat-label">Distancing</div></div>
+    </div>
+    <div class="summary-narrative">${narr}</div>
+    <div class="summary-choices-title">Your Choices, Step by Step</div>
+    ${state.choices.map((c,i)=>`<div class="summary-choice-item ${c.tone}"><div class="choice-q">${readySteps[i]?readySteps[i].question:''}</div><div class="choice-a">"${c.chosen}"</div></div>`).join('')}
+    <div class="summary-reflections">
+      <h3>Your Reflection</h3>
+      ${reflectionQuestions.map((q,i)=>`<div class="reflection-answer"><div class="r-q">Question ${i+1}</div><div class="r-q" style="text-transform:none;letter-spacing:0;font-size:13px;color:var(--navy);margin-bottom:8px;font-weight:400;">${q}</div><div class="r-a">${state.reflections['q'+(i+1)]||'<em style="color:var(--mid-gray)">No response entered.</em>'}</div></div>`).join('')}
+    </div>
+    <div class="print-note no-print">📄 Use the button below to save this page as a PDF to submit to Canvas. In the print dialog, choose <strong>"Save as PDF"</strong> as your destination.</div>
+    <div class="btn-row no-print">
+      <button class="btn-primary" onclick="window.print()">Save as PDF</button>
+      <button class="btn-secondary" onclick="playAgain()">Play Again</button>
+    </div>
+  </div>`;
+}
+
+function startGame(){
+  if(!state.studentName.trim()){alert('Please enter your name before beginning.');return;}
+  state.screen='game';state.step=0;render();
+}
+
+function makeChoice(stepIdx,choiceIdx){
+  const s=readySteps[stepIdx];
+  const chosen=s.choices[choiceIdx];
+  const popup=s.popups[choiceIdx];
+  state.choices.push({step:stepIdx,question:s.question,chosen:chosen.text,tone:chosen.tone});
+  state.scores[chosen.tone]++;
+  state.pendingNext=stepIdx+1<readySteps.length?{screen:'game',step:stepIdx+1}:{screen:'reflection'};
+  showPopup(popup,chosen.tone,"Renee");
+}
+
+function showPopup(popup,tone,whoName){
+  const overlay=document.getElementById('popup-overlay');
+  const card=document.getElementById('popup-card');
+  card.className='popup-card '+tone;
+  document.getElementById('popup-icon').textContent=popup.icon;
+  document.getElementById('popup-label').textContent=tone==='positive'?'Person-Centered Response':tone==='neutral'?'Neutral Response':'Distancing Response';
+  document.getElementById('popup-title').textContent=popup.title;
+  document.getElementById('popup-who-name').textContent=whoName+"'s inner experience";
+  document.getElementById('popup-voice').textContent=popup.voice;
+  document.getElementById('popup-note').textContent=popup.note;
+  const ts=document.getElementById('popup-tone-shift');
+  if(popup.toneShift&&popup.shiftText){ts.textContent='↩ '+popup.shiftText;ts.style.display='block';}
+  else{ts.style.display='none';}
+  overlay.classList.remove('hidden');
+}
+
+function closePopup(){
+  document.getElementById('popup-overlay').classList.add('hidden');
+  if(state.pendingNext){
+    if(state.pendingNext.screen==='reflection'){state.screen='reflection';state.step=readySteps.length;}
+    else{state.screen='game';state.step=state.pendingNext.step;}
+    state.pendingNext=null;render();
+  }
+}
+
+function goSummary(){state.screen='summary';render();}
+
+function playAgain(){
+  state.step=0;state.choices=[];state.scores={positive:0,neutral:0,negative:0};
+  state.reflections={q1:'',q2:'',q3:'',q4:'',q5:''};state.screen='intro';render();
+}
+
+function validateReflections(){
+  const MIN=30;
+  const btn=document.getElementById('ref-submit-btn');
+  const msg=document.getElementById('ref-required-msg');
+  const allFilled=[1,2,3,4,5].every(i=>{
+    const el=document.getElementById('ref_q'+i);
+    return el&&el.value.trim().length>=MIN;
+  });
+  if(btn)btn.disabled=!allFilled;
+  if(msg)msg.style.display=allFilled?'none':'block';
+}
+function attachReflectionListeners(){
+  [1,2,3,4,5].forEach(i=>{
+    const el=document.getElementById('ref_q'+i);
+    if(!el)return;
+    ['input','paste','keyup','change'].forEach(evt=>{
+      el.addEventListener(evt,()=>setTimeout(validateReflections,50));
+    });
+  });
+}
+
+function shuffleChoices(choices, popups) {
+  const idx = [0,1,2];
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return { choices: idx.map(i => choices[i]), popups: idx.map(i => popups[i]) };
+}
+function prepareSteps(stepsArr) {
+  return stepsArr.map(s => {
+    const r = shuffleChoices(s.choices, s.popups);
+    return Object.assign({}, s, { choices: r.choices, popups: r.popups });
+  });
+}
+
+const readySteps = prepareSteps(steps);
+render();
+</script>
+</body>
+</html>
